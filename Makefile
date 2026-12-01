@@ -3,7 +3,7 @@ PICFLAGS = $(FLAGS) -fPIC
 LDFLAGS = -Lbin -ldataAccess -llogicaNegocio -Wl,-rpath,bin
 
 # camada de logica de negocio: entidades, tipos de valor e servicos (regras)
-LOGICA_SRC = src/data.cpp src/dinheiro.cpp src/item_estoque.cpp \
+LOGICA_SRC = src/handle_body.cpp src/data.cpp src/dinheiro.cpp src/item_estoque.cpp \
              src/produto_impl.cpp src/lote_impl.cpp src/venda_impl.cpp \
              src/usuario_impl.cpp src/sessao_impl.cpp \
              src/servico_cadastros_impl.cpp src/servico_estoque.cpp
@@ -19,7 +19,7 @@ LIB_LOGICA = bin/liblogicaNegocio.so
 LIB_DADOS = bin/libdataAccess.so
 LIBS = $(LIB_LOGICA) $(LIB_DADOS)
 
-all: $(LIBS) bin/app bin/unit_testes bin/func_testes
+all: build build_unit build_func
 
 bin/%.pic.o: src/%.cpp
 	mkdir -p bin

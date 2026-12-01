@@ -1,6 +1,7 @@
 /**
  * @file item_estoque.h
- * @brief Declaracao da struct FiltroEstoque e da classe ItemEstoque usanas na consulta de estoque
+ * @brief Declaracao da struct FiltroEstoque e das classes ItemEstoque (handle) e
+ *        ItemEstoqueBody (corpo), usadas na consulta de estoque
  */
 #ifndef ITEM_ESTOQUE_H
 #define ITEM_ESTOQUE_H
@@ -8,6 +9,7 @@
 #include <optional>
 #include <string>
 #include "data.h"
+#include "handle_body.h"
 
 /**
  * @brief Filtro da consulta de estoque
@@ -19,10 +21,40 @@ struct FiltroEstoque {
 };
 
 /**
- * @brief Situacao do estoque de algum produto
+ * @brief Corpo de ItemEstoque: guarda os dados da linha da consulta
+ */
+class ItemEstoqueBody : public Body {
+public:
+    ItemEstoqueBody();
+    ItemEstoqueBody(const std::string& codigoProduto, const std::string& nome,
+                    int quantidade, int quantidadeVencida, int estoqueMinimo,
+                    bool temValidade, const Data& validadeMaisProxima);
+    ~ItemEstoqueBody();
+
+    const std::string& codigoProduto() const;
+    const std::string& nome() const;
+    int quantidade() const;
+    int quantidadeVencida() const;
+    int estoqueMinimo() const;
+    bool temValidade() const;
+    const Data& validadeMaisProxima() const;
+    bool abaixoDoMinimo() const;
+
+private:
+    std::string codigoProduto_;
+    std::string nome_;
+    int quantidade_;
+    int quantidadeVencida_;
+    int estoqueMinimo_;
+    bool temValidade_;
+    Data validadeMaisProxima_;
+};
+
+/**
+ * @brief Situacao do estoque de algum produto (handle de ItemEstoqueBody)
  * 
  */
-class ItemEstoque {
+class ItemEstoque : public Handle<ItemEstoqueBody> {
 public:
     ItemEstoque();
     /**
@@ -51,15 +83,6 @@ public:
     bool temValidade() const;
     const Data& validadeMaisProxima() const;
     bool abaixoDoMinimo() const;
-
-private:
-    std::string codigoProduto_;
-    std::string nome_;
-    int quantidade_;
-    int quantidadeVencida_;
-    int estoqueMinimo_;
-    bool temValidade_;
-    Data validadeMaisProxima_;
 };
 
 #endif

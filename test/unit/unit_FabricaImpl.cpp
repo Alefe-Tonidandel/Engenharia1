@@ -21,6 +21,7 @@ void unit_FabricaImpl_construtor(void){
 void unit_FabricaImpl_copyConstrutor(void){
     FabricaImpl original;
     FabricaImpl copia(original);
+    assert(copia.refCount() == 2);                    // handle/body: corpo compartilhado
     Banco* b = copia.criarBanco();                    // a copia cria a mesma familia
     assert(dynamic_cast<BancoImpl*>(b) != nullptr);
     delete b;
@@ -30,7 +31,9 @@ void unit_FabricaImpl_operatorAtribuicao(void){
     FabricaImpl original;
     FabricaImpl f;
     f = original;
+    assert(f.refCount() == 2 && original.refCount() == 2);
     f = f;                                            // auto-atribuicao nao estraga
+    assert(f.refCount() == 2);
     Banco* b = f.criarBanco();
     assert(dynamic_cast<BancoImpl*>(b) != nullptr);
     delete b;

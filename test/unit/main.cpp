@@ -14,6 +14,7 @@
 #include "unit_ItemEstoque.h"
 #include "unit_Resultado.h"
 #include "unit_FabricaImpl.h"
+#include "unit_HandleBody.h"
 
 int main() {
     std::cout << "Testes unitarios\n";
@@ -32,6 +33,7 @@ int main() {
     run_unit_tests_ItemEstoque();
     run_unit_tests_Resultado();
     run_unit_tests_FabricaImpl();
+    run_unit_tests_HandleBody();
     std::cout << "Todos os testes unitarios passaram.\n";
     return 0;
 }

@@ -11,4 +11,54 @@ Sistema de controle de estoque e vendas por lote da rede Bom-Preco.
 
 Todas as entidades, o banco e os servicos tem uma interface (classe abstrata)
 separada da classe concreta (sufixo Impl).
+
+@section handlebody Sprint 8 - Handle/Body (Bridge)
+
+Todas as classes concretas usam o template do idioma Handle/Body
+(handle_body.h, baseado no template do professor). Cada classe concreta
+foi dividida em duas:
+- <b>XxxBody</b> (deriva de Body): guarda o estado e a logica, e conta
+  quantos handles apontam para ele;
+- <b>XxxImpl</b> (o handle; deriva da interface e de Handle<XxxBody>):
+  implementa a interface so delegando para o corpo (pImpl_).
+
+A Fabrica segue o mesmo modelo: a interface abstrata Fabrica (Sprint 7)
+e implementada por FabricaImpl, que e o handle de FabricaBody.
+O BancoBody guarda os objetos por ponteiro (correcao da Sprint 7), entao
+as referencias devolvidas pelo banco continuam validas quando ele cresce.
+
+Classes com Handle/Body: UsuarioImpl, SessaoImpl, ProdutoImpl,
+LoteEstoqueImpl, VendaImpl, BancoImpl, ServicoCadastrosImpl,
+ServicoEstoqueImpl, FabricaImpl, Data, Dinheiro, ItemEstoque.
+Relogio so tem membros estaticos e nao pode ser instanciado, e Resultado,
+DadosProduto e FiltroEstoque sao structs de dados, por isso ficaram de fora.
+
+<b>Como aplicar o template a interface System?</b> Do mesmo jeito que nas
+classes acima: a interface continua abstrata, o estado vai para
+<tt>class SystemBody : public Body</tt> e a implementacao vira
+<tt>class SystemHandle : public System, public Handle<SystemBody></tt>,
+cujos metodos so chamam <tt>pImpl_</tt>. Esse exemplo esta escrito em
+test/unit/unit_HandleBody.cpp.
+
+<b>Faz sentido aplicar o template as interfaces?</b> Nao. A interface nao tem
+estado nem implementacao, entao nao ha corpo para separar nem nada para
+compartilhar. Alem disso, Handle<T> precisa instanciar o corpo
+(<tt>new T</tt>), e uma classe abstrata nao pode ser instanciada. Quem
+implementa a interface e o handle; a interface continua sendo o contrato
+que os clientes (servicos, fabrica, testes) usam.
+
+<b>Consequencia:</b> copiar ou atribuir um objeto agora compartilha o corpo,
+em vez de duplicar os dados. Por exemplo, <tt>ProdutoImpl b(a); b.setPreco(x);</tt>
+tambem muda o preco de <tt>a</tt>. O corpo so e destruido quando o ultimo
+handle sai de escopo. Os testes de copia foram atualizados para essa
+semantica. O Banco continua guardando um produto com corpo proprio em
+adicionarProduto (o catalogo nao fica ligado ao objeto de quem chamou).
+Data, Dinheiro e ItemEstoque sao imutaveis, entao para eles o
+compartilhamento nao muda nada que o usuario veja.
+
+O teste unitario do template (test/unit/unit_HandleBody.cpp) segue o
+main.cpp do professor: usa os contadores numHandleCreated,
+numHandleDeleted, numBodyCreated e numBodyDeleted para conferir copia,
+atribuicao (<tt>s3 = s4</tt>), auto-atribuicao (<tt>s3 = s3</tt>), destrutor
+e ausencia de vazamento em todas as classes.
 */

@@ -1,20 +1,48 @@
 /**
  * @file produto_impl.h
- * @brief Declaracao da ProdutoImpl, implementacao da interface Produto
+ * @brief Declaracao de ProdutoBody (corpo) e ProdutoImpl (handle), implementacao da interface Produto
  * 
  */
 
- #ifndef PRODUTO_IMPL_H
- #define PRODUTO_IMPL_H
+#ifndef PRODUTO_IMPL_H
+#define PRODUTO_IMPL_H
 
- #include <string>
- #include "produto.h"
+#include <string>
+#include "produto.h"
+#include "handle_body.h"
 
- /**
-  * @brief Classe concreta de produto
-  * 
-  */
-class ProdutoImpl : public Produto{
+/**
+ * @brief Corpo do produto: guarda os dados e a regra de preco
+ */
+class ProdutoBody : public Body {
+public:
+    ProdutoBody();
+    ProdutoBody(const std::string& codigo, const std::string& nome,
+                const std::string& categoria, const Dinheiro& custo, int estoqueMinimo);
+    ~ProdutoBody();
+
+    const std::string& codigo() const;
+    const std::string& nome() const;
+    const std::string& categoria() const;
+    const Dinheiro& custo() const;
+    const Dinheiro& preco() const;
+    int estoqueMinimo() const;
+
+    bool temPreco() const;
+    void setPreco(const Dinheiro& preco);
+
+private:
+    std::string codigo_, nome_, categoria_;
+    Dinheiro    custo_, preco_;
+    int         estoqueMinimo_;
+};
+
+/**
+ * @brief Classe concreta de produto (handle de ProdutoBody)
+ * @details Copias compartilham o corpo: um setPreco feito numa copia
+ *          aparece em todas.
+ */
+class ProdutoImpl : public Produto, public Handle<ProdutoBody> {
     public:
         ProdutoImpl(); ///<prod vazio
         /**
@@ -40,11 +68,6 @@ class ProdutoImpl : public Produto{
 
         bool temPreco() const override;                 // produto recem-cadastrado nao tem
         void setPreco(const Dinheiro& preco) override;
-
-    private:
-        std::string codigo_, nome_, categoria_;
-        Dinheiro    custo_, preco_;
-        int         estoqueMinimo_;
 };
 
- #endif
+#endif

@@ -1,6 +1,6 @@
 /**
  * @file servico_cadastros_impl.h
- * @brief Declaracao de ServicoCadastrosImpl
+ * @brief Declaracao de ServicoCadastrosBody (corpo) e ServicoCadastrosImpl (handle)
  * 
  */
 
@@ -10,14 +10,34 @@
 #include "servico_cadastros.h"
 #include "sessao.h"
 #include "banco.h"
+#include "handle_body.h"
 
 /**
- * @brief Impelementação concreta de servicoCadastros
- * @details Guarda ponteiros NAO-proprietarios para a Sessao e o Banco: copiar o
- *          servico copia os ponteiros, e o destrutor nao apaga nada.
+ * @brief Corpo do servico de cadastros: regras de negocio do catalogo
+ * @details Guarda ponteiros NAO-proprietarios para a Sessao e o Banco:
+ *          o destrutor nao apaga nada.
+ */
+class ServicoCadastrosBody : public Body {
+public:
+    ServicoCadastrosBody();
+    ServicoCadastrosBody(const Sessao& sessao, Banco& banco);
+    ~ServicoCadastrosBody();
+
+    Resultado<const Produto*> cadastrarProduto(const DadosProduto& dados);
+    Resultado<const Produto*> definirPrecoPadrao(const std::string& codigo,
+                                                 const Dinheiro& preco);
+private:
+    bool podeGerirCatalogo() const;
+    const Sessao* sessao_;
+    Banco*        banco_;
+};
+
+/**
+ * @brief Impelementação concreta de ServicoCadastros (handle de ServicoCadastrosBody)
+ * @details Copiar o servico compartilha o corpo (mesma sessao e mesmo banco).
  * 
  */
-class ServicoCadastrosImpl : public ServicoCadastros {
+class ServicoCadastrosImpl : public ServicoCadastros, public Handle<ServicoCadastrosBody> {
 public:
     ServicoCadastrosImpl();
     ServicoCadastrosImpl(const Sessao& sessao, Banco& banco);
@@ -28,10 +48,6 @@ public:
     Resultado<const Produto*> cadastrarProduto(const DadosProduto& dados) override;
     Resultado<const Produto*> definirPrecoPadrao(const std::string& codigo,
                                           const Dinheiro& preco) override;
-private:
-    bool podeGerirCatalogo() const;
-    const Sessao* sessao_;
-    Banco*        banco_;
 };
 
 #endif

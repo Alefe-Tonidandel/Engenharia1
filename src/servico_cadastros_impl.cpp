@@ -3,24 +3,19 @@
 
 typedef Resultado<const Produto*> ResProduto;
 
-ServicoCadastrosImpl::ServicoCadastrosImpl() : sessao_(nullptr), banco_(nullptr) {}
-ServicoCadastrosImpl::ServicoCadastrosImpl(const Sessao& sessao, Banco& banco)
-    : sessao_(&sessao), banco_(&banco) {}
-ServicoCadastrosImpl::ServicoCadastrosImpl(const ServicoCadastrosImpl& o)
-    : ServicoCadastros(), sessao_(o.sessao_), banco_(o.banco_) {}
-ServicoCadastrosImpl& ServicoCadastrosImpl::operator=(const ServicoCadastrosImpl& o) {
-    if (this != &o) { sessao_ = o.sessao_; banco_ = o.banco_; }
-    return *this;
-}
-ServicoCadastrosImpl::~ServicoCadastrosImpl() {}
+// ---- ServicoCadastrosBody ----
+ServicoCadastrosBody::ServicoCadastrosBody() : Body(), sessao_(nullptr), banco_(nullptr) {}
+ServicoCadastrosBody::ServicoCadastrosBody(const Sessao& sessao, Banco& banco)
+    : Body(), sessao_(&sessao), banco_(&banco) {}
+ServicoCadastrosBody::~ServicoCadastrosBody() {}
 
-bool ServicoCadastrosImpl::podeGerirCatalogo() const {
+bool ServicoCadastrosBody::podeGerirCatalogo() const {
     if (!sessao_ || !banco_) return false;
     Perfil p = sessao_->usuario().perfil();
     return p == Perfil::GestorRede || p == Perfil::Administrador;
 }
 
-ResProduto ServicoCadastrosImpl::cadastrarProduto(const DadosProduto& d) {
+ResProduto ServicoCadastrosBody::cadastrarProduto(const DadosProduto& d) {
     if (!podeGerirCatalogo())
         return ResProduto::falha(Erro::AcessoNegado,
                                  "Perfil sem permissao para cadastrar produto");
@@ -40,8 +35,8 @@ ResProduto ServicoCadastrosImpl::cadastrarProduto(const DadosProduto& d) {
     return ResProduto::sucesso(banco_->buscarProduto(d.codigo));
 }
 
-ResProduto ServicoCadastrosImpl::definirPrecoPadrao(const std::string& codigo,
-                                                const Dinheiro& preco) {
+ResProduto ServicoCadastrosBody::definirPrecoPadrao(const std::string& codigo,
+                                                    const Dinheiro& preco) {
     if (!podeGerirCatalogo())
         return ResProduto::falha(Erro::AcessoNegado,
                                  "Perfil sem permissao para definir preco");
@@ -54,4 +49,25 @@ ResProduto ServicoCadastrosImpl::definirPrecoPadrao(const std::string& codigo,
 
     p->setPreco(preco);                   // vale para todas as unidades
     return ResProduto::sucesso(p);
+}
+
+// ---- ServicoCadastrosImpl (handle) ----
+ServicoCadastrosImpl::ServicoCadastrosImpl()
+    : ServicoCadastros(), Handle<ServicoCadastrosBody>() {}
+ServicoCadastrosImpl::ServicoCadastrosImpl(const Sessao& sessao, Banco& banco)
+    : ServicoCadastros(), Handle<ServicoCadastrosBody>(new ServicoCadastrosBody(sessao, banco)) {}
+ServicoCadastrosImpl::ServicoCadastrosImpl(const ServicoCadastrosImpl& o)
+    : ServicoCadastros(), Handle<ServicoCadastrosBody>(o) {}
+ServicoCadastrosImpl& ServicoCadastrosImpl::operator=(const ServicoCadastrosImpl& o) {
+    Handle<ServicoCadastrosBody>::operator=(o);
+    return *this;
+}
+ServicoCadastrosImpl::~ServicoCadastrosImpl() {}
+
+ResProduto ServicoCadastrosImpl::cadastrarProduto(const DadosProduto& d) {
+    return pImpl_->cadastrarProduto(d);
+}
+ResProduto ServicoCadastrosImpl::definirPrecoPadrao(const std::string& codigo,
+                                                    const Dinheiro& preco) {
+    return pImpl_->definirPrecoPadrao(codigo, preco);
 }

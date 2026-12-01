@@ -25,9 +25,13 @@ void unit_BancoImpl_copyConstrutor(void){
     BancoImpl copia(original);
     assert(copia.quantidadeProdutos() == 1 && copia.buscarProduto("BP-0999") != nullptr);
 
-    assert(copia.buscarProduto("BP-0999") != original.buscarProduto("BP-0999")); //objs diferentes 
+    //Sprint 8 (handle/body): a copia e o mesmo banco (corpo compartilhado)
+    assert(copia.refCount() == 2);
+    assert(copia.buscarProduto("BP-0999") == original.buscarProduto("BP-0999")); //mesmo objeto
     copia.buscarProduto("BP-0999")->setPreco(Dinheiro::reais(8.00));
-    assert(!original.buscarProduto("BP-0999")->temPreco());
+    assert(original.buscarProduto("BP-0999")->preco() == Dinheiro::reais(8.00));
+    copia.adicionarProduto(tomate());
+    assert(original.quantidadeProdutos() == 2);
 }
 
 void unit_BancoImpl_operatorAtribuicao(void){
@@ -96,7 +100,6 @@ void unit_BancoImpl_adicionarLote(void){
         banco.adicionarLote(1, "BP-0501", 10, Data(2026, 10, 26), Data(2027, 3, 1));
     assert(l1.id() == 1 && l1.saldo() == 30);
     assert(&l1 == &banco.lote(0)); // ainda e o mesmo objeto do banco
-
 }
 
 void unit_BancoImpl_quantidadeLotes(void){

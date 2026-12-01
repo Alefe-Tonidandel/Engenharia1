@@ -20,8 +20,10 @@ void unit_LoteEstoqueImpl_copyConstrutor(void) {
     LoteEstoqueImpl l1(1, 1, "BP-1265", 30, Data(2026, 10, 26), Data(2026, 10, 30));
     LoteEstoqueImpl copia(l1);
     assert(copia.id() == 1 && copia.codigoProduto() == "BP-1265" && copia.saldo() == 30);
+    //Sprint 8 (handle/body): a copia compartilha o corpo, entao o saldo e o mesmo
+    assert(copia.refCount() == 2);
     copia.baixar(2);
-    assert(l1.saldo() == 30 && copia.saldo() == 28);
+    assert(l1.saldo() == 28 && copia.saldo() == 28);
 }
 
 void unit_LoteEstoqueImpl_operatorAtribuicao(void) {

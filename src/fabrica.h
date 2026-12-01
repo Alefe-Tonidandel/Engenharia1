@@ -1,6 +1,6 @@
 /**
  * @file fabrica.h
- * @brief Interface Fabrica (padrão abstract factory)
+ * @brief Interface Fabrica (padrao abstract factory)
  */
 #ifndef FABRICA_H
 #define FABRICA_H
@@ -13,6 +13,11 @@
 #include "servico_cadastros.h"
 #include "servico_estoque.h"
 
+/**
+ * @brief Fabrica abstrata: cria os objetos do sistema devolvendo as interfaces
+ * @details Quem chama e dono do objeto criado e deve apaga-lo com delete.
+ *          A implementacao concreta e FabricaImpl (fabrica_impl.h).
+ */
 class Fabrica {
 public:
     virtual ~Fabrica() {}

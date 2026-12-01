@@ -1,30 +1,18 @@
 /**
  * @file banco_impl.cpp
- * @brief Implementacao de BancoImpl
+ * @brief Implementacao de BancoBody e BancoImpl
  */
 #include "banco_impl.h"
 
-BancoImpl::BancoImpl()
-    : Banco(), produtos_(), lotes_(), vendas_(), proximoIdLote_(1), proximoIdVenda_(1) {}
+// ---- BancoBody ----
+BancoBody::BancoBody() : Body(), produtos_(), lotes_(), vendas_(),
+                         proximoIdLote_(1), proximoIdVenda_(1) {}
 
-BancoImpl::BancoImpl(const BancoImpl& o)
-    : Banco(), produtos_(), lotes_(), vendas_(), proximoIdLote_(1), proximoIdVenda_(1) {
-    copiarDe(o);
-}
-
-BancoImpl& BancoImpl::operator=(const BancoImpl& o) {
-    if (this != &o) {
-        limpar();          // apaga o que este banco tinha
-        copiarDe(o);       // e cria copias novas do que o tem
-    }
-    return *this;
-}
-
-BancoImpl::~BancoImpl() {
+BancoBody::~BancoBody() {
     limpar();
 }
 
-void BancoImpl::limpar() {
+void BancoBody::limpar() {
     for (size_t i = 0; i < produtos_.size(); ++i) delete produtos_[i];
     for (size_t i = 0; i < lotes_.size(); ++i)    delete lotes_[i];
     for (size_t i = 0; i < vendas_.size(); ++i)   delete vendas_[i];
@@ -33,48 +21,33 @@ void BancoImpl::limpar() {
     vendas_.clear();
 }
 
-void BancoImpl::copiarDe(const BancoImpl& o) {
-    // new X(*ptr) usa o construtor de copia de X: cada objeto ganha um gemeo novo
-    for (size_t i = 0; i < o.produtos_.size(); ++i)
-        produtos_.push_back(new ProdutoImpl(*o.produtos_[i]));
-    for (size_t i = 0; i < o.lotes_.size(); ++i)
-        lotes_.push_back(new LoteEstoqueImpl(*o.lotes_[i]));
-    for (size_t i = 0; i < o.vendas_.size(); ++i)
-        vendas_.push_back(new VendaImpl(*o.vendas_[i]));
-    proximoIdLote_  = o.proximoIdLote_;
-    proximoIdVenda_ = o.proximoIdVenda_;
-}
-
-Produto* BancoImpl::buscarProduto(const std::string& codigo) {
+Produto* BancoBody::buscarProduto(const std::string& codigo) {
     for (size_t i = 0; i < produtos_.size(); ++i)
         if (produtos_[i]->codigo() == codigo) return produtos_[i];
     return nullptr;
 }
-
-const Produto* BancoImpl::buscarProduto(const std::string& codigo) const {
+const Produto* BancoBody::buscarProduto(const std::string& codigo) const {
     for (size_t i = 0; i < produtos_.size(); ++i)
         if (produtos_[i]->codigo() == codigo) return produtos_[i];
     return nullptr;
 }
-
-void BancoImpl::adicionarProduto(const Produto& p) {
-    // guarda uma copia concreta, montada pelos getters da interface
+void BancoBody::adicionarProduto(const Produto& p) {
+    //guarda um produto NOVO (corpo proprio), montado pelos getters da interface:
+    //assim o catalogo nao compartilha o corpo com o objeto de quem chamou
     ProdutoImpl* copia = new ProdutoImpl(p.codigo(), p.nome(), p.categoria(),
                                          p.custo(), p.estoqueMinimo());
     if (p.temPreco())
         copia->setPreco(p.preco());
     produtos_.push_back(copia);
 }
-
-int BancoImpl::quantidadeProdutos() const {
+int BancoBody::quantidadeProdutos() const {
     return (int)produtos_.size();
 }
-
-const Produto& BancoImpl::produto(int i) const {
+const Produto& BancoBody::produto(int i) const {
     return *produtos_[i];
 }
 
-const LoteEstoque& BancoImpl::adicionarLote(int idUnidade, const std::string& codigoProduto,
+const LoteEstoque& BancoBody::adicionarLote(int idUnidade, const std::string& codigoProduto,
                                             int quantidade, const Data& dataEntrada,
                                             const Data& validade) {
     LoteEstoqueImpl* l = new LoteEstoqueImpl(proximoIdLote_++, idUnidade, codigoProduto,
@@ -82,26 +55,22 @@ const LoteEstoque& BancoImpl::adicionarLote(int idUnidade, const std::string& co
     lotes_.push_back(l);
     return *l;          // o lote fica sempre no mesmo lugar da memoria
 }
-
-int BancoImpl::quantidadeLotes() const {
+int BancoBody::quantidadeLotes() const {
     return (int)lotes_.size();
 }
-
-LoteEstoque& BancoImpl::lote(int i) {
+LoteEstoque& BancoBody::lote(int i) {
     return *lotes_[i];
 }
-
-const LoteEstoque& BancoImpl::lote(int i) const {
+const LoteEstoque& BancoBody::lote(int i) const {
     return *lotes_[i];
 }
-
-const LoteEstoque* BancoImpl::buscarLote(int id) const {
+const LoteEstoque* BancoBody::buscarLote(int id) const {
     for (size_t i = 0; i < lotes_.size(); ++i)
         if (lotes_[i]->id() == id) return lotes_[i];
     return nullptr;
 }
 
-int BancoImpl::saldoValido(int idUnidade, const std::string& codigoProduto,
+int BancoBody::saldoValido(int idUnidade, const std::string& codigoProduto,
                            const Data& hoje) const {
     int total = 0;
     for (size_t i = 0; i < lotes_.size(); ++i) {
@@ -113,7 +82,7 @@ int BancoImpl::saldoValido(int idUnidade, const std::string& codigoProduto,
     return total;
 }
 
-const Venda& BancoImpl::adicionarVenda(int idUnidade, const std::string& codigoProduto,
+const Venda& BancoBody::adicionarVenda(int idUnidade, const std::string& codigoProduto,
                                        int quantidade, const Dinheiro& valorTotal,
                                        const Data& data, int idUsuario) {
     VendaImpl* v = new VendaImpl(proximoIdVenda_++, idUnidade, codigoProduto, quantidade,
@@ -121,11 +90,52 @@ const Venda& BancoImpl::adicionarVenda(int idUnidade, const std::string& codigoP
     vendas_.push_back(v);
     return *v;
 }
-
-int BancoImpl::quantidadeVendas() const {
+int BancoBody::quantidadeVendas() const {
     return (int)vendas_.size();
 }
-
-const Venda& BancoImpl::venda(int i) const {
+const Venda& BancoBody::venda(int i) const {
     return *vendas_[i];
 }
+
+// ---- BancoImpl (handle) ----
+BancoImpl::BancoImpl() : Banco(), Handle<BancoBody>() {}
+BancoImpl::BancoImpl(const BancoImpl& o) : Banco(), Handle<BancoBody>(o) {}
+BancoImpl& BancoImpl::operator=(const BancoImpl& o) {
+    Handle<BancoBody>::operator=(o);
+    return *this;
+}
+BancoImpl::~BancoImpl() {}
+
+Produto* BancoImpl::buscarProduto(const std::string& codigo) {
+    return pImpl_->buscarProduto(codigo);
+}
+const Produto* BancoImpl::buscarProduto(const std::string& codigo) const {
+    return corpo().buscarProduto(codigo);
+}
+void BancoImpl::adicionarProduto(const Produto& p) { pImpl_->adicionarProduto(p); }
+int BancoImpl::quantidadeProdutos() const { return corpo().quantidadeProdutos(); }
+const Produto& BancoImpl::produto(int i) const { return corpo().produto(i); }
+
+const LoteEstoque& BancoImpl::adicionarLote(int idUnidade, const std::string& codigoProduto,
+                                            int quantidade, const Data& dataEntrada,
+                                            const Data& validade) {
+    return pImpl_->adicionarLote(idUnidade, codigoProduto, quantidade, dataEntrada, validade);
+}
+int BancoImpl::quantidadeLotes() const { return corpo().quantidadeLotes(); }
+LoteEstoque& BancoImpl::lote(int i) { return pImpl_->lote(i); }
+const LoteEstoque& BancoImpl::lote(int i) const { return corpo().lote(i); }
+const LoteEstoque* BancoImpl::buscarLote(int id) const { return corpo().buscarLote(id); }
+
+int BancoImpl::saldoValido(int idUnidade, const std::string& codigoProduto,
+                           const Data& hoje) const {
+    return corpo().saldoValido(idUnidade, codigoProduto, hoje);
+}
+
+const Venda& BancoImpl::adicionarVenda(int idUnidade, const std::string& codigoProduto,
+                                       int quantidade, const Dinheiro& valorTotal,
+                                       const Data& data, int idUsuario) {
+    return pImpl_->adicionarVenda(idUnidade, codigoProduto, quantidade, valorTotal,
+                                  data, idUsuario);
+}
+int BancoImpl::quantidadeVendas() const { return corpo().quantidadeVendas(); }
+const Venda& BancoImpl::venda(int i) const { return corpo().venda(i); }

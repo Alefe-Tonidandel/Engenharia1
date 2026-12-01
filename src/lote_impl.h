@@ -1,6 +1,6 @@
 /**
  * @file lote_impl.h
- * @brief Declaracao da classe LoteEstoqueImpl, implementacao da interface LoteEstoque
+ * @brief Declaracao de LoteEstoqueBody (corpo) e LoteEstoqueImpl (handle), implementacao de LoteEstoque
  * 
  */
 #ifndef LOTE_IMPL_H
@@ -8,12 +8,41 @@
 
 #include <string>
 #include "lote.h"
+#include "handle_body.h"
 
 /**
- * @brief Classe concreta LoteEstoque
- * 
+ * @brief Corpo do lote: guarda os dados e o saldo
  */
-class LoteEstoqueImpl : public LoteEstoque {
+class LoteEstoqueBody : public Body {
+public:
+    LoteEstoqueBody();
+    LoteEstoqueBody(int id, int idUnidade, const std::string& codigoProduto, int quantidade,
+                    const Data& dataEntrada, const Data& validade);
+    ~LoteEstoqueBody();
+
+    int id() const;
+    int idUnidade() const;
+    const std::string& codigoProduto() const;
+    int quantidadeInicial() const;
+    int saldo() const;
+    const Data& dataEntrada() const;
+    const Data& validade() const;
+
+    bool vencido(const Data& hoje) const;
+    void baixar(int quantidade);
+
+private:
+    int         id_, idUnidade_;
+    std::string codigoProduto_;
+    int         quantidadeInicial_, saldo_;
+    Data        dataEntrada_, validade_;
+};
+
+/**
+ * @brief Classe concreta LoteEstoque (handle de LoteEstoqueBody)
+ * @details Copias compartilham o corpo: baixar() numa copia muda o saldo de todas.
+ */
+class LoteEstoqueImpl : public LoteEstoque, public Handle<LoteEstoqueBody> {
     public:
         LoteEstoqueImpl();
         /**
@@ -41,12 +70,6 @@ class LoteEstoqueImpl : public LoteEstoque {
         
         bool vencido(const Data& hoje) const override;   // vale ate o dia da validade
         void baixar(int quantidade) override;            // desconta do saldo
-
-    private:
-        int         id_, idUnidade_;
-        std::string codigoProduto_;
-        int         quantidadeInicial_, saldo_;
-        Data        dataEntrada_, validade_;
 };
 
-#endif 
+#endif

@@ -1,20 +1,35 @@
 /**
  * @file dinheiro.h
- * @brief Declaracao da classe Dinheiro, que guarda valores em centavos
+ * @brief Declaracao das classes Dinheiro (handle) e DinheiroBody (corpo), valores em centavos
  */
 #ifndef DINHEIRO_H
 #define DINHEIRO_H
 
 #include <cstdint>
 #include <iostream>
+#include "handle_body.h"
+
+/**
+ * @brief Corpo do Dinheiro: guarda o valor em centavos
+ */
+class DinheiroBody : public Body {
+public:
+    DinheiroBody();                       // R$ 0,00
+    explicit DinheiroBody(int64_t centavos);
+    ~DinheiroBody();
+    int64_t centavos() const;
+
+private:
+    int64_t centavos_;
+};
 
 // Valor em centavos (inteiro): sem erro de arredondamento do double.
 /**
- * @brief Valor guardado em centavos
- * @details Usa inteiro para evitar erro de arredondamento do double
- * 
+ * @brief Valor guardado em centavos (handle de DinheiroBody)
+ * @details Usa inteiro para evitar erro de arredondamento do double.
+ *          O valor e imutavel, entao as copias podem compartilhar o corpo.
  */
-class Dinheiro {
+class Dinheiro : public Handle<DinheiroBody> {
 public:
     Dinheiro();                                   // R$ 0,00
     Dinheiro(const Dinheiro& o);
@@ -34,7 +49,6 @@ public:
 
 private:
     explicit Dinheiro(int64_t centavos);
-    int64_t centavos_;
 };
 
 std::ostream& operator<<(std::ostream& os, const Dinheiro& d);   // R$ 22,40
