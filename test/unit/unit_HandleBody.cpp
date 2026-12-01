@@ -22,7 +22,7 @@
 #include "../../src/servico_cadastros_impl.h"
 #include "../../src/servico_estoque_impl.h"
 #include "../../src/item_estoque.h"
-#include "../../src/fabrica.h"
+#include "../../src/fabrica_impl.h"
 
 // ================= contadores =================
 struct Contagem {
@@ -221,7 +221,7 @@ void unit_HandleBody_classesConcretas(void) {
     SessaoImpl gestor(UsuarioImpl(10, "Rafael Lima", Perfil::GestorRede, 0));
     verificarHandle(ServicoCadastrosImpl(gestor, banco), ServicoCadastrosImpl());
     verificarHandle(ServicoEstoqueImpl(gestor, banco), ServicoEstoqueImpl());
-    verificarHandle(Fabrica(), Fabrica());
+    verificarHandle(FabricaImpl(), FabricaImpl());
 }
 
 void unit_HandleBody_compartilhamento(void) {
@@ -299,12 +299,13 @@ void unit_HandleBody_semVazamento(void) {
 void unit_HandleBody_fabrica(void) {
     Contagem antes = agora();
     {
-        Fabrica fabrica;
-        Banco* banco = fabrica.criarBanco();
-        Usuario* u = fabrica.criarUsuario(10, "Rafael Lima", Perfil::GestorRede, 0);
-        Sessao* s = fabrica.criarSessao(*u);
-        ServicoCadastros* cad = fabrica.criarServicoCadastros(*s, *banco);
-        ServicoEstoque* est = fabrica.criarServicoEstoque(*s, *banco);
+        // usada pela interface Fabrica, como na main
+        Fabrica* fabrica = new FabricaImpl();
+        Banco* banco = fabrica->criarBanco();
+        Usuario* u = fabrica->criarUsuario(10, "Rafael Lima", Perfil::GestorRede, 0);
+        Sessao* s = fabrica->criarSessao(*u);
+        ServicoCadastros* cad = fabrica->criarServicoCadastros(*s, *banco);
+        ServicoEstoque* est = fabrica->criarServicoEstoque(*s, *banco);
         DadosProduto d = {"BP-1265", "Tomate", "Hortifruti", Dinheiro::reais(8.40), 20};
         assert(cad->cadastrarProduto(d).ok());
         assert(banco->quantidadeProdutos() == 1);
@@ -315,6 +316,7 @@ void unit_HandleBody_fabrica(void) {
         delete s;
         delete u;
         delete banco;
+        delete fabrica;
     }
     assert(balanceado(antes));
 }

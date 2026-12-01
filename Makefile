@@ -1,21 +1,23 @@
 FLAGS = -std=c++17 -Wall -Wextra -Isrc
 PICFLAGS = $(FLAGS) -fPIC
-LDFLAGS = -Lbin -lfabrica -lservico -ldados -Wl,-rpath,bin
+LDFLAGS = -Lbin -ldataAccess -llogicaNegocio -Wl,-rpath,bin
 
-DADOS_SRC = src/handle_body.cpp src/banco_impl.cpp src/data.cpp src/dinheiro.cpp src/item_estoque.cpp \
-            src/lote_impl.cpp src/produto_impl.cpp src/sessao_impl.cpp \
-            src/usuario_impl.cpp src/venda_impl.cpp
-SERVICO_SRC = src/servico_cadastros_impl.cpp src/servico_estoque.cpp
-FABRICA_SRC = src/fabrica.cpp
+# camada de logica de negocio: entidades, tipos de valor e servicos (regras)
+LOGICA_SRC = src/handle_body.cpp src/data.cpp src/dinheiro.cpp src/item_estoque.cpp \
+             src/produto_impl.cpp src/lote_impl.cpp src/venda_impl.cpp \
+             src/usuario_impl.cpp src/sessao_impl.cpp \
+             src/servico_cadastros_impl.cpp src/servico_estoque.cpp
+# camada de acesso a dados: o repositorio (so conhece a interface Banco)
+DADOS_SRC = src/banco_impl.cpp
+# app: a fabrica (monta os objetos das duas camadas) fica no executavel
+APP_SRC = src/main.cpp src/fabrica_impl.cpp
 
+LOGICA_OBJ = $(patsubst src/%.cpp,bin/%.pic.o,$(LOGICA_SRC))
 DADOS_OBJ = $(patsubst src/%.cpp,bin/%.pic.o,$(DADOS_SRC))
-SERVICO_OBJ = $(patsubst src/%.cpp,bin/%.pic.o,$(SERVICO_SRC))
-FABRICA_OBJ = $(patsubst src/%.cpp,bin/%.pic.o,$(FABRICA_SRC))
 
-LIB_DADOS = bin/libdados.so
-LIB_SERVICO = bin/libservico.so
-LIB_FABRICA = bin/libfabrica.so
-LIBS = $(LIB_DADOS) $(LIB_SERVICO) $(LIB_FABRICA)
+LIB_LOGICA = bin/liblogicaNegocio.so
+LIB_DADOS = bin/libdataAccess.so
+LIBS = $(LIB_LOGICA) $(LIB_DADOS)
 
 all: build build_unit build_func
 
@@ -23,28 +25,26 @@ bin/%.pic.o: src/%.cpp
 	mkdir -p bin
 	g++ $(PICFLAGS) -c $< -o $@
 
-$(LIB_DADOS): $(DADOS_OBJ)
+# a logica nao depende de nenhuma outra biblioteca
+$(LIB_LOGICA): $(LOGICA_OBJ)
 	mkdir -p bin
 	g++ -shared -o $@ $^
 
-$(LIB_SERVICO): $(SERVICO_OBJ) $(LIB_DADOS)
+# o acesso a dados depende da logica (usa as entidades)
+$(LIB_DADOS): $(DADOS_OBJ) $(LIB_LOGICA)
 	mkdir -p bin
-	g++ -shared -o $@ $(SERVICO_OBJ) -Lbin -ldados -Wl,-rpath,bin
-
-$(LIB_FABRICA): $(FABRICA_OBJ) $(LIB_SERVICO) $(LIB_DADOS)
-	mkdir -p bin
-	g++ -shared -o $@ $(FABRICA_OBJ) -Lbin -lservico -ldados -Wl,-rpath,bin
+	g++ -shared -o $@ $(DADOS_OBJ) -Lbin -llogicaNegocio -Wl,-rpath,bin
 
 build: $(LIBS)
 	mkdir -p bin
-	g++ $(FLAGS) src/main.cpp $(LDFLAGS) -o bin/app
+	g++ $(FLAGS) $(APP_SRC) $(LDFLAGS) -o bin/app
 
 run: build
 	./bin/app
 
 build_unit: $(LIBS)
 	mkdir -p bin
-	g++ $(FLAGS) test/unit/*.cpp $(LDFLAGS) -o bin/unit_testes
+	g++ $(FLAGS) test/unit/*.cpp src/fabrica_impl.cpp $(LDFLAGS) -o bin/unit_testes
 
 run_unit: build_unit
 	./bin/unit_testes
@@ -60,6 +60,7 @@ test: run_unit run_func
 
 docs:
 	doxygen Doxyfile
+	-explorer.exe "$$(wslpath -w docs/html/index.html)"
 
 clean:
 	rm -f bin/app bin/unit_testes bin/func_testes bin/*.so bin/*.pic.o

@@ -1,6 +1,6 @@
 /**
  * @file fabrica.h
- * @brief Fabrica de objetos: unico ponto que conhece as classes concretas
+ * @brief Interface Fabrica (padrao abstract factory)
  */
 #ifndef FABRICA_H
 #define FABRICA_H
@@ -12,40 +12,20 @@
 #include "usuario.h"
 #include "servico_cadastros.h"
 #include "servico_estoque.h"
-#include "handle_body.h"
 
 /**
- * @brief Corpo da fabrica: cria as classes concretas
+ * @brief Fabrica abstrata: cria os objetos do sistema devolvendo as interfaces
+ * @details Quem chama e dono do objeto criado e deve apaga-lo com delete.
+ *          A implementacao concreta e FabricaImpl (fabrica_impl.h).
  */
-class FabricaBody : public Body {
+class Fabrica {
 public:
-    FabricaBody();
-    ~FabricaBody();
-
-    Banco* criarBanco();
-    Usuario* criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade);
-    Sessao* criarSessao(const Usuario& u);
-    ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco);
-    ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco);
-};
-
-/**
- * @brief Fabrica (handle de FabricaBody)
- * @details Devolve ponteiros para as interfaces; quem chama e dono do objeto
- *          criado e deve apaga-lo com delete.
- */
-class Fabrica : public Handle<FabricaBody> {
-public:
-    Fabrica();
-    Fabrica(const Fabrica& o);
-    Fabrica& operator=(const Fabrica& o);
-    ~Fabrica();
-
-    Banco* criarBanco();
-    Usuario* criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade);
-    Sessao* criarSessao(const Usuario& u);
-    ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco);
-    ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco);
+    virtual ~Fabrica() {}
+    virtual Banco* criarBanco() = 0;
+    virtual Usuario* criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) = 0;
+    virtual Sessao* criarSessao(const Usuario& u) = 0;
+    virtual ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco) = 0;
+    virtual ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco) = 0;
 };
 
 #endif

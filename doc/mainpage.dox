@@ -3,24 +3,14 @@
 
 Sistema de controle de estoque e vendas por lote da rede Bom-Preco.
 
-@section uml Diagrama de classes (UML)
+@section arquitetura Arquitetura
 
-Visao geral de todas as classes do sistema e de como elas se relacionam:
-- <b>losango cheio</b>: composicao (o objeto faz parte do outro e e copiado junto);
-- <b>losango vazio</b>: associacao por ponteiro (o servico usa o Banco e a Sessao, mas nao e dono deles);
-- <b>seta tracejada</b>: dependencia (usa, retorna ou consulta).
+- <b>logicaNegocio</b> (liblogicaNegocio.so): entidades, tipos de valor e servicos;
+- <b>dataAccess</b> (libdataAccess.so): o repositorio (BancoImpl);
+- <b>app</b>: a main e a fabrica (FabricaImpl), que cria os objetos e injeta o banco nos servicos.
 
-Todas as classes concretas seguem a forma canonica (construtor padrao,
-construtor de copia, operador de atribuicao e destrutor); esses membros
-foram omitidos do diagrama para facilitar a leitura.
-
-@dotfile uml.dot "Diagrama de classes do Bom-Preco"
-
-@section dependencias Dependencias entre arquivos
-
-O grafo de inclusoes completo do sistema aparece na pagina do arquivo
-main.cpp (menu Arquivos). Cada arquivo .h tambem mostra quem ele inclui
-e quem o inclui.
+Todas as entidades, o banco e os servicos tem uma interface (classe abstrata)
+separada da classe concreta (sufixo Impl).
 
 @section handlebody Sprint 8 - Handle/Body (Bridge)
 
@@ -32,9 +22,14 @@ foi dividida em duas:
 - <b>XxxImpl</b> (o handle; deriva da interface e de Handle<XxxBody>):
   implementa a interface so delegando para o corpo (pImpl_).
 
+A Fabrica segue o mesmo modelo: a interface abstrata Fabrica (Sprint 7)
+e implementada por FabricaImpl, que e o handle de FabricaBody.
+O BancoBody guarda os objetos por ponteiro (correcao da Sprint 7), entao
+as referencias devolvidas pelo banco continuam validas quando ele cresce.
+
 Classes com Handle/Body: UsuarioImpl, SessaoImpl, ProdutoImpl,
 LoteEstoqueImpl, VendaImpl, BancoImpl, ServicoCadastrosImpl,
-ServicoEstoqueImpl, Data, Dinheiro, ItemEstoque e Fabrica.
+ServicoEstoqueImpl, FabricaImpl, Data, Dinheiro, ItemEstoque.
 Relogio so tem membros estaticos e nao pode ser instanciado, e Resultado,
 DadosProduto e FiltroEstoque sao structs de dados, por isso ficaram de fora.
 

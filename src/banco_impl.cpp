@@ -1,56 +1,72 @@
+/**
+ * @file banco_impl.cpp
+ * @brief Implementacao de BancoBody e BancoImpl
+ */
 #include "banco_impl.h"
 
 // ---- BancoBody ----
 BancoBody::BancoBody() : Body(), produtos_(), lotes_(), vendas_(),
                          proximoIdLote_(1), proximoIdVenda_(1) {}
-BancoBody::~BancoBody() {}
+
+BancoBody::~BancoBody() {
+    limpar();
+}
+
+void BancoBody::limpar() {
+    for (size_t i = 0; i < produtos_.size(); ++i) delete produtos_[i];
+    for (size_t i = 0; i < lotes_.size(); ++i)    delete lotes_[i];
+    for (size_t i = 0; i < vendas_.size(); ++i)   delete vendas_[i];
+    produtos_.clear();
+    lotes_.clear();
+    vendas_.clear();
+}
 
 Produto* BancoBody::buscarProduto(const std::string& codigo) {
     for (size_t i = 0; i < produtos_.size(); ++i)
-        if (produtos_[i].codigo() == codigo) return &produtos_[i];
+        if (produtos_[i]->codigo() == codigo) return produtos_[i];
     return nullptr;
 }
 const Produto* BancoBody::buscarProduto(const std::string& codigo) const {
     for (size_t i = 0; i < produtos_.size(); ++i)
-        if (produtos_[i].codigo() == codigo) return &produtos_[i];
+        if (produtos_[i]->codigo() == codigo) return produtos_[i];
     return nullptr;
 }
 void BancoBody::adicionarProduto(const Produto& p) {
     //guarda um produto NOVO (corpo proprio), montado pelos getters da interface:
     //assim o catalogo nao compartilha o corpo com o objeto de quem chamou
-    ProdutoImpl copia(p.codigo(), p.nome(), p.categoria(), p.custo(), p.estoqueMinimo());
-    if (p.temPreco()) {
-        copia.setPreco(p.preco());
-    }
-    produtos_.push_back(copia); 
+    ProdutoImpl* copia = new ProdutoImpl(p.codigo(), p.nome(), p.categoria(),
+                                         p.custo(), p.estoqueMinimo());
+    if (p.temPreco())
+        copia->setPreco(p.preco());
+    produtos_.push_back(copia);
 }
 int BancoBody::quantidadeProdutos() const {
     return (int)produtos_.size();
 }
 const Produto& BancoBody::produto(int i) const {
-    return produtos_[i];
+    return *produtos_[i];
 }
 
 const LoteEstoque& BancoBody::adicionarLote(int idUnidade, const std::string& codigoProduto,
                                             int quantidade, const Data& dataEntrada,
                                             const Data& validade) {
-    LoteEstoqueImpl l(proximoIdLote_++, idUnidade, codigoProduto, quantidade,
-                      dataEntrada, validade);
+    LoteEstoqueImpl* l = new LoteEstoqueImpl(proximoIdLote_++, idUnidade, codigoProduto,
+                                             quantidade, dataEntrada, validade);
     lotes_.push_back(l);
-    return lotes_.back(); //lote guardado no banco, nao a copia local 
+    return *l;          // o lote fica sempre no mesmo lugar da memoria
 }
 int BancoBody::quantidadeLotes() const {
     return (int)lotes_.size();
 }
 LoteEstoque& BancoBody::lote(int i) {
-    return lotes_[i];
+    return *lotes_[i];
 }
 const LoteEstoque& BancoBody::lote(int i) const {
-    return lotes_[i];
+    return *lotes_[i];
 }
 const LoteEstoque* BancoBody::buscarLote(int id) const {
     for (size_t i = 0; i < lotes_.size(); ++i)
-        if (lotes_[i].id() == id) return &lotes_[i];
+        if (lotes_[i]->id() == id) return lotes_[i];
     return nullptr;
 }
 
@@ -58,7 +74,7 @@ int BancoBody::saldoValido(int idUnidade, const std::string& codigoProduto,
                            const Data& hoje) const {
     int total = 0;
     for (size_t i = 0; i < lotes_.size(); ++i) {
-        const LoteEstoque& l = lotes_[i];
+        const LoteEstoque& l = *lotes_[i];
         if (l.idUnidade() == idUnidade && l.codigoProduto() == codigoProduto
             && !l.vencido(hoje))
             total += l.saldo();
@@ -69,16 +85,16 @@ int BancoBody::saldoValido(int idUnidade, const std::string& codigoProduto,
 const Venda& BancoBody::adicionarVenda(int idUnidade, const std::string& codigoProduto,
                                        int quantidade, const Dinheiro& valorTotal,
                                        const Data& data, int idUsuario) {
-    VendaImpl v(proximoIdVenda_++, idUnidade, codigoProduto, quantidade,
-                valorTotal, data, idUsuario);
+    VendaImpl* v = new VendaImpl(proximoIdVenda_++, idUnidade, codigoProduto, quantidade,
+                                 valorTotal, data, idUsuario);
     vendas_.push_back(v);
-    return vendas_.back();
+    return *v;
 }
 int BancoBody::quantidadeVendas() const {
     return (int)vendas_.size();
 }
 const Venda& BancoBody::venda(int i) const {
-    return vendas_[i];
+    return *vendas_[i];
 }
 
 // ---- BancoImpl (handle) ----

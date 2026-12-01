@@ -30,7 +30,7 @@
 #endif
 
 #ifdef DEBUGING
-// definidos em handle_body.cpp (biblioteca libdados)
+// definidos em handle_body.cpp (biblioteca liblogicaNegocio)
 extern int numHandleCreated;  ///< handles criados (qualquer construtor)
 extern int numHandleDeleted;  ///< handles destruidos
 extern int numBodyCreated;    ///< corpos criados

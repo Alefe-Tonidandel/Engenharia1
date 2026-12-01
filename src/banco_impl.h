@@ -16,7 +16,8 @@
 
 /**
  * @brief Corpo do banco: guarda os dados em memoria
- * @details Guarda as classes concretas em vetores e devolve as interfaces
+ * @details Guarda as classes concretas (alocadas com new) em vetores e devolve
+ *          as interfaces. O corpo e dono desses objetos e os apaga no destrutor.
  */
 class BancoBody : public Body {
 public:
@@ -47,10 +48,16 @@ public:
     const Venda& venda(int i) const;
 
 private:
-    std::vector<ProdutoImpl>     produtos_; ///<catalogo
-    std::vector<LoteEstoqueImpl> lotes_;    ///<lotes
-    std::vector<VendaImpl>       vendas_;   ///<vendas
-    int proximoIdLote_, proximoIdVenda_;    ///<proximo id de lote e id de venda 
+    /// apaga todos os objetos guardados e esvazia os vetores
+    void limpar();
+
+    // Os vetores guardam ponteiros (correcao da Sprint 7): assim cada objeto
+    // fica sempre no mesmo lugar da memoria e as referencias devolvidas por
+    // adicionarLote/adicionarVenda/produto continuam validas quando o vetor cresce.
+    std::vector<ProdutoImpl*>     produtos_; ///<catalogo
+    std::vector<LoteEstoqueImpl*> lotes_;    ///<lotes
+    std::vector<VendaImpl*>       vendas_;   ///<vendas
+    int proximoIdLote_, proximoIdVenda_;     ///<proximo id de lote e id de venda 
 };
 
 /**

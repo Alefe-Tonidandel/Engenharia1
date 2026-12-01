@@ -1,4 +1,8 @@
-#include "fabrica.h"
+/**
+ * @file fabrica_impl.cpp
+ * @brief Implementacao de FabricaBody e FabricaImpl
+ */
+#include "fabrica_impl.h"
 #include "banco_impl.h"
 #include "usuario_impl.h"
 #include "sessao_impl.h"
@@ -25,23 +29,23 @@ ServicoEstoque* FabricaBody::criarServicoEstoque(const Sessao& sessao, Banco& ba
     return new ServicoEstoqueImpl(sessao, banco);
 }
 
-// ---- Fabrica (handle) ----
-Fabrica::Fabrica() : Handle<FabricaBody>() {}
-Fabrica::Fabrica(const Fabrica& o) : Handle<FabricaBody>(o) {}
-Fabrica& Fabrica::operator=(const Fabrica& o) {
+// ---- FabricaImpl (handle) ----
+FabricaImpl::FabricaImpl() : Fabrica(), Handle<FabricaBody>() {}
+FabricaImpl::FabricaImpl(const FabricaImpl& o) : Fabrica(), Handle<FabricaBody>(o) {}
+FabricaImpl& FabricaImpl::operator=(const FabricaImpl& o) {
     Handle<FabricaBody>::operator=(o);
     return *this;
 }
-Fabrica::~Fabrica() {}
+FabricaImpl::~FabricaImpl() {}
 
-Banco* Fabrica::criarBanco() { return pImpl_->criarBanco(); }
-Usuario* Fabrica::criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) {
+Banco* FabricaImpl::criarBanco() { return pImpl_->criarBanco(); }
+Usuario* FabricaImpl::criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) {
     return pImpl_->criarUsuario(id, nome, perfil, idUnidade);
 }
-Sessao* Fabrica::criarSessao(const Usuario& u) { return pImpl_->criarSessao(u); }
-ServicoCadastros* Fabrica::criarServicoCadastros(const Sessao& sessao, Banco& banco) {
+Sessao* FabricaImpl::criarSessao(const Usuario& u) { return pImpl_->criarSessao(u); }
+ServicoCadastros* FabricaImpl::criarServicoCadastros(const Sessao& sessao, Banco& banco) {
     return pImpl_->criarServicoCadastros(sessao, banco);
 }
-ServicoEstoque* Fabrica::criarServicoEstoque(const Sessao& sessao, Banco& banco) {
+ServicoEstoque* FabricaImpl::criarServicoEstoque(const Sessao& sessao, Banco& banco) {
     return pImpl_->criarServicoEstoque(sessao, banco);
 }

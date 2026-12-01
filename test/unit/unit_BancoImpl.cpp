@@ -27,6 +27,7 @@ void unit_BancoImpl_copyConstrutor(void){
 
     //Sprint 8 (handle/body): a copia e o mesmo banco (corpo compartilhado)
     assert(copia.refCount() == 2);
+    assert(copia.buscarProduto("BP-0999") == original.buscarProduto("BP-0999")); //mesmo objeto
     copia.buscarProduto("BP-0999")->setPreco(Dinheiro::reais(8.00));
     assert(original.buscarProduto("BP-0999")->preco() == Dinheiro::reais(8.00));
     copia.adicionarProduto(tomate());
@@ -93,6 +94,12 @@ void unit_BancoImpl_adicionarLote(void){
     const LoteEstoque& l2 = banco.adicionarLote(1, "BP-1265", 50,
                                                 Data(2026, 10, 26), Data(2026, 11, 5));
     assert(l2.id() == 2);
+
+    // a referencia continua valida depois de adicionar muitos outros lotes
+    for (int i = 0; i < 100; ++i)
+        banco.adicionarLote(1, "BP-0501", 10, Data(2026, 10, 26), Data(2027, 3, 1));
+    assert(l1.id() == 1 && l1.saldo() == 30);
+    assert(&l1 == &banco.lote(0)); // ainda e o mesmo objeto do banco
 }
 
 void unit_BancoImpl_quantidadeLotes(void){
