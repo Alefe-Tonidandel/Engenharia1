@@ -5,23 +5,18 @@
 typedef Resultado<const LoteEstoque*> ResLote;
 typedef Resultado<const Venda*>       ResVenda;
 
-ServicoEstoqueImpl::ServicoEstoqueImpl() : sessao_(nullptr), banco_(nullptr) {}
-ServicoEstoqueImpl::ServicoEstoqueImpl(const Sessao& sessao, Banco& banco)
-    : sessao_(&sessao), banco_(&banco) {}
-ServicoEstoqueImpl::ServicoEstoqueImpl(const ServicoEstoqueImpl& o)
-    : ServicoEstoque(), sessao_(o.sessao_), banco_(o.banco_) {}
-ServicoEstoqueImpl& ServicoEstoqueImpl::operator=(const ServicoEstoqueImpl& o) {
-    if (this != &o) { sessao_ = o.sessao_; banco_ = o.banco_; }
-    return *this;
-}
-ServicoEstoqueImpl::~ServicoEstoqueImpl() {}
+// ---- ServicoEstoqueBody ----
+ServicoEstoqueBody::ServicoEstoqueBody() : Body(), sessao_(nullptr), banco_(nullptr) {}
+ServicoEstoqueBody::ServicoEstoqueBody(const Sessao& sessao, Banco& banco)
+    : Body(), sessao_(&sessao), banco_(&banco) {}
+ServicoEstoqueBody::~ServicoEstoqueBody() {}
 
 static bool menorValidade(const LoteEstoque* a, const LoteEstoque* b) {
     return a->validade() < b->validade();
 }
 
-ResLote ServicoEstoqueImpl::registrarEntrada(const std::string& codigo,
-                                         int quantidade, const Data& validade) {
+ResLote ServicoEstoqueBody::registrarEntrada(const std::string& codigo,
+                                             int quantidade, const Data& validade) {
     if (!sessao_ || !banco_)
         return ResLote::falha(Erro::AcessoNegado, "Sem sessao");
     const Usuario& eu = sessao_->usuario();
@@ -43,8 +38,8 @@ ResLote ServicoEstoqueImpl::registrarEntrada(const std::string& codigo,
     return ResLote::sucesso(&l);
 }
 
-ResVenda ServicoEstoqueImpl::registrarVenda(const std::string& codigo,
-                                        int quantidade) {
+ResVenda ServicoEstoqueBody::registrarVenda(const std::string& codigo,
+                                            int quantidade) {
     if (!sessao_ || !banco_)
         return ResVenda::falha(Erro::AcessoNegado, "Sem sessao");
     const Usuario& eu = sessao_->usuario();
@@ -88,7 +83,7 @@ ResVenda ServicoEstoqueImpl::registrarVenda(const std::string& codigo,
 }
 
 Resultado<std::vector<ItemEstoque> >
-ServicoEstoqueImpl::consultarEstoque(const FiltroEstoque& filtro) {
+ServicoEstoqueBody::consultarEstoque(const FiltroEstoque& filtro) {
     typedef Resultado<std::vector<ItemEstoque> > ResItens;
     if (!sessao_ || !banco_)
         return ResItens::falha(Erro::AcessoNegado, "Sem sessao");
@@ -146,4 +141,28 @@ ServicoEstoqueImpl::consultarEstoque(const FiltroEstoque& filtro) {
     }
 
     return ResItens::sucesso(itens);
+}
+
+// ---- ServicoEstoqueImpl (handle) ----
+ServicoEstoqueImpl::ServicoEstoqueImpl() : ServicoEstoque(), Handle<ServicoEstoqueBody>() {}
+ServicoEstoqueImpl::ServicoEstoqueImpl(const Sessao& sessao, Banco& banco)
+    : ServicoEstoque(), Handle<ServicoEstoqueBody>(new ServicoEstoqueBody(sessao, banco)) {}
+ServicoEstoqueImpl::ServicoEstoqueImpl(const ServicoEstoqueImpl& o)
+    : ServicoEstoque(), Handle<ServicoEstoqueBody>(o) {}
+ServicoEstoqueImpl& ServicoEstoqueImpl::operator=(const ServicoEstoqueImpl& o) {
+    Handle<ServicoEstoqueBody>::operator=(o);
+    return *this;
+}
+ServicoEstoqueImpl::~ServicoEstoqueImpl() {}
+
+ResLote ServicoEstoqueImpl::registrarEntrada(const std::string& codigo,
+                                             int quantidade, const Data& validade) {
+    return pImpl_->registrarEntrada(codigo, quantidade, validade);
+}
+ResVenda ServicoEstoqueImpl::registrarVenda(const std::string& codigo, int quantidade) {
+    return pImpl_->registrarVenda(codigo, quantidade);
+}
+Resultado<std::vector<ItemEstoque> >
+ServicoEstoqueImpl::consultarEstoque(const FiltroEstoque& filtro) {
+    return pImpl_->consultarEstoque(filtro);
 }

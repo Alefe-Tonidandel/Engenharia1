@@ -20,9 +20,10 @@ void unit_ProdutoImpl_copyConstrutor(void) {
     copia.custo() == Dinheiro::reais(8.40) && copia.estoqueMinimo() == 20);
     assert(!copia.temPreco()); 
 
-    //copia eh independente 
+    //Sprint 8 (handle/body): a copia compartilha o corpo com o original
+    assert(copia.refCount() == 2 && tomate.refCount() == 2);
     copia.setPreco(Dinheiro::reais(11.20));
-    assert(!tomate.temPreco());
+    assert(tomate.temPreco() && tomate.preco() == Dinheiro::reais(11.20));
     
 }
 
@@ -33,6 +34,7 @@ void unit_ProdutoImpl_operatorAtribuicao(void){
     assert(p1.codigo() == "BP-1265" && p1.nome() == "tomate" && p1.categoria() == "Hortifruti" && 
     p1.custo() == Dinheiro::reais(8.40) && p1.estoqueMinimo() == 20);
     assert(!p1.temPreco()); 
+    assert(p1.refCount() == 2);                       // p1 passou a usar o corpo do tomate
 }
 
 void unit_ProdutoImpl_destrutor(void){

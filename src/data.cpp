@@ -2,27 +2,40 @@
 #include <ctime>
 #include <iomanip>
 
-Data::Data() : ano_(1970), mes_(1), dia_(1) {}
-Data::Data(int ano, int mes, int dia) : ano_(ano), mes_(mes), dia_(dia) {}
-Data::Data(const Data& o) : ano_(o.ano_), mes_(o.mes_), dia_(o.dia_) {}
-Data& Data::operator=(const Data& o) {
-    if (this != &o) { ano_ = o.ano_; mes_ = o.mes_; dia_ = o.dia_; }
-    return *this;
-}
-Data::~Data() {}
+// ---- DataBody ----
+DataBody::DataBody() : Body(), ano_(1970), mes_(1), dia_(1) {}
+DataBody::DataBody(int ano, int mes, int dia) : Body(), ano_(ano), mes_(mes), dia_(dia) {}
+DataBody::~DataBody() {}
 
-int Data::ano() const { return ano_; }
-int Data::mes() const { return mes_; }
-int Data::dia() const { return dia_; }
+int DataBody::ano() const { return ano_; }
+int DataBody::mes() const { return mes_; }
+int DataBody::dia() const { return dia_; }
 
-bool Data::operator<(const Data& o) const {
+bool DataBody::menorQue(const DataBody& o) const {
     if (ano_ != o.ano_) return ano_ < o.ano_;
     if (mes_ != o.mes_) return mes_ < o.mes_;
     return dia_ < o.dia_;
 }
-bool Data::operator==(const Data& o) const {
+bool DataBody::igual(const DataBody& o) const {
     return ano_ == o.ano_ && mes_ == o.mes_ && dia_ == o.dia_;
 }
+
+// ---- Data (handle) ----
+Data::Data() : Handle<DataBody>() {}
+Data::Data(int ano, int mes, int dia) : Handle<DataBody>(new DataBody(ano, mes, dia)) {}
+Data::Data(const Data& o) : Handle<DataBody>(o) {}
+Data& Data::operator=(const Data& o) {
+    Handle<DataBody>::operator=(o);
+    return *this;
+}
+Data::~Data() {}
+
+int Data::ano() const { return pImpl_->ano(); }
+int Data::mes() const { return pImpl_->mes(); }
+int Data::dia() const { return pImpl_->dia(); }
+
+bool Data::operator<(const Data& o) const { return pImpl_->menorQue(*o.pImpl_); }
+bool Data::operator==(const Data& o) const { return pImpl_->igual(*o.pImpl_); }
 
 std::ostream& operator<<(std::ostream& os, const Data& d) {
     char antes = os.fill('0');

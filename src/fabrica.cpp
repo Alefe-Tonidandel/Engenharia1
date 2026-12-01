@@ -5,27 +5,43 @@
 #include "servico_cadastros_impl.h"
 #include "servico_estoque_impl.h"
 
-Fabrica::Fabrica() {}
-Fabrica::Fabrica(const Fabrica& o) { (void)o; }
-Fabrica& Fabrica::operator=(const Fabrica& o) { (void)o; return *this; }
-Fabrica::~Fabrica() {}
+// ---- FabricaBody ----
+FabricaBody::FabricaBody() : Body() {}
+FabricaBody::~FabricaBody() {}
 
-Banco* Fabrica::criarBanco() {
+Banco* FabricaBody::criarBanco() {
     return new BancoImpl();
 }
-
-Usuario* Fabrica::criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) {
+Usuario* FabricaBody::criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) {
     return new UsuarioImpl(id, nome, perfil, idUnidade);
 }
-
-Sessao* Fabrica::criarSessao(const Usuario& u) {
+Sessao* FabricaBody::criarSessao(const Usuario& u) {
     return new SessaoImpl(u);
 }
-
-ServicoCadastros* Fabrica::criarServicoCadastros(const Sessao& sessao, Banco& banco) {
+ServicoCadastros* FabricaBody::criarServicoCadastros(const Sessao& sessao, Banco& banco) {
     return new ServicoCadastrosImpl(sessao, banco);
 }
-
-ServicoEstoque* Fabrica::criarServicoEstoque(const Sessao& sessao, Banco& banco) {
+ServicoEstoque* FabricaBody::criarServicoEstoque(const Sessao& sessao, Banco& banco) {
     return new ServicoEstoqueImpl(sessao, banco);
+}
+
+// ---- Fabrica (handle) ----
+Fabrica::Fabrica() : Handle<FabricaBody>() {}
+Fabrica::Fabrica(const Fabrica& o) : Handle<FabricaBody>(o) {}
+Fabrica& Fabrica::operator=(const Fabrica& o) {
+    Handle<FabricaBody>::operator=(o);
+    return *this;
+}
+Fabrica::~Fabrica() {}
+
+Banco* Fabrica::criarBanco() { return pImpl_->criarBanco(); }
+Usuario* Fabrica::criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) {
+    return pImpl_->criarUsuario(id, nome, perfil, idUnidade);
+}
+Sessao* Fabrica::criarSessao(const Usuario& u) { return pImpl_->criarSessao(u); }
+ServicoCadastros* Fabrica::criarServicoCadastros(const Sessao& sessao, Banco& banco) {
+    return pImpl_->criarServicoCadastros(sessao, banco);
+}
+ServicoEstoque* Fabrica::criarServicoEstoque(const Sessao& sessao, Banco& banco) {
+    return pImpl_->criarServicoEstoque(sessao, banco);
 }

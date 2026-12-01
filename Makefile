@@ -2,7 +2,7 @@ FLAGS = -std=c++17 -Wall -Wextra -Isrc
 PICFLAGS = $(FLAGS) -fPIC
 LDFLAGS = -Lbin -lfabrica -lservico -ldados -Wl,-rpath,bin
 
-DADOS_SRC = src/banco_impl.cpp src/data.cpp src/dinheiro.cpp src/item_estoque.cpp \
+DADOS_SRC = src/handle_body.cpp src/banco_impl.cpp src/data.cpp src/dinheiro.cpp src/item_estoque.cpp \
             src/lote_impl.cpp src/produto_impl.cpp src/sessao_impl.cpp \
             src/usuario_impl.cpp src/venda_impl.cpp
 SERVICO_SRC = src/servico_cadastros_impl.cpp src/servico_estoque.cpp
@@ -17,7 +17,7 @@ LIB_SERVICO = bin/libservico.so
 LIB_FABRICA = bin/libfabrica.so
 LIBS = $(LIB_DADOS) $(LIB_SERVICO) $(LIB_FABRICA)
 
-all: $(LIBS) bin/app bin/unit_testes bin/func_testes
+all: build build_unit build_func
 
 bin/%.pic.o: src/%.cpp
 	mkdir -p bin

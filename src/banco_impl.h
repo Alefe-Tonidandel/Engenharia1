@@ -1,6 +1,6 @@
 /**
  * @file banco_impl.h
- * @brief Declaracao de BancoImpl
+ * @brief Declaracao de BancoBody (corpo) e BancoImpl (handle), implementacao de Banco
  * 
  */
 #ifndef BANCO_IMPL_H
@@ -12,14 +12,53 @@
 #include "produto_impl.h"
 #include "lote_impl.h"
 #include "venda_impl.h"
+#include "handle_body.h"
 
 /**
- * @brief Implementacao concretade banco q guarda em memoria
+ * @brief Corpo do banco: guarda os dados em memoria
  * @details Guarda as classes concretas em vetores e devolve as interfaces
  */
+class BancoBody : public Body {
+public:
+    BancoBody();
+    ~BancoBody();
 
-// Os servicos recebem um Banco e trabalham em cima dele.
-class BancoImpl : public Banco {
+    Produto* buscarProduto(const std::string& codigo);
+    const Produto* buscarProduto(const std::string& codigo) const;
+    void adicionarProduto(const Produto& p);
+    int quantidadeProdutos() const;
+    const Produto& produto(int i) const;
+
+    const LoteEstoque& adicionarLote(int idUnidade, const std::string& codigoProduto,
+                                     int quantidade, const Data& dataEntrada,
+                                     const Data& validade);
+    int quantidadeLotes() const;
+    LoteEstoque& lote(int i);
+    const LoteEstoque& lote(int i) const;
+    const LoteEstoque* buscarLote(int id) const;
+
+    int saldoValido(int idUnidade, const std::string& codigoProduto,
+                    const Data& hoje) const;
+
+    const Venda& adicionarVenda(int idUnidade, const std::string& codigoProduto,
+                                int quantidade, const Dinheiro& valorTotal,
+                                const Data& data, int idUsuario);
+    int quantidadeVendas() const;
+    const Venda& venda(int i) const;
+
+private:
+    std::vector<ProdutoImpl>     produtos_; ///<catalogo
+    std::vector<LoteEstoqueImpl> lotes_;    ///<lotes
+    std::vector<VendaImpl>       vendas_;   ///<vendas
+    int proximoIdLote_, proximoIdVenda_;    ///<proximo id de lote e id de venda 
+};
+
+/**
+ * @brief Implementacao concreta de banco q guarda em memoria (handle de BancoBody)
+ * @details Copias do BancoImpl compartilham o mesmo banco (o mesmo corpo).
+ *          Os servicos recebem um Banco e trabalham em cima dele.
+ */
+class BancoImpl : public Banco, public Handle<BancoBody> {
 public:
     BancoImpl();
     BancoImpl(const BancoImpl& o);
@@ -52,10 +91,7 @@ public:
     const Venda& venda(int i) const override;
 
 private:
-    std::vector<ProdutoImpl> produtos_; ///<catalogo
-    std::vector<LoteEstoqueImpl> lotes_; ///<lotes
-    std::vector<VendaImpl>       vendas_; ///<vendas
-    int proximoIdLote_, proximoIdVenda_; ///<proximo id de lote e id de venda 
+    const BancoBody& corpo() const { return *pImpl_; } ///<acesso const ao corpo
 };
 
 #endif

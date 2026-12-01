@@ -1,19 +1,48 @@
 /**
  * @file venda_impl.h
- * @brief Declaracao da classe concreta VendaImpl
+ * @brief Declaracao de VendaBody (corpo) e VendaImpl (handle), implementacao de Venda
  * 
  */
 #ifndef VENDA_IMPL_H
 #define VENDA_IMPL_H
 
 #include "venda.h"
+#include "handle_body.h"
 #include <string>
 
 /**
- * @brief Implementação concreta de venda 
+ * @brief Corpo da venda: guarda os dados do registro
+ */
+class VendaBody : public Body {
+public:
+    VendaBody();
+    VendaBody(int id, int idUnidade, const std::string& codigoProduto,
+              int quantidade, const Dinheiro& valorTotal, const Data& data,
+              int idUsuario);
+    ~VendaBody();
+
+    int id() const;
+    int idUnidade() const;
+    const std::string& codigoProduto() const;
+    int quantidade() const;
+    const Dinheiro& valorTotal() const;
+    const Data& data() const;
+    int idUsuario() const;
+
+private:
+    int         id_, idUnidade_;
+    std::string codigoProduto_;
+    int         quantidade_;
+    Dinheiro    valorTotal_;
+    Data        data_;
+    int         idUsuario_;
+};
+
+/**
+ * @brief Implementação concreta de venda (handle de VendaBody)
  * 
  */
-class VendaImpl : public Venda {
+class VendaImpl : public Venda, public Handle<VendaBody> {
     public:
         VendaImpl();
         /**
@@ -41,14 +70,6 @@ class VendaImpl : public Venda {
         const Dinheiro& valorTotal() const override;
         const Data& data() const override;
         int idUsuario() const override;
-
-    private:
-        int         id_, idUnidade_;
-        std::string codigoProduto_;
-        int         quantidade_;
-        Dinheiro    valorTotal_;
-        Data        data_;
-        int         idUsuario_;
 };
 
 #endif

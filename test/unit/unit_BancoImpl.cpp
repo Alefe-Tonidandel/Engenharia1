@@ -25,8 +25,12 @@ void unit_BancoImpl_copyConstrutor(void){
     BancoImpl copia(original);
     assert(copia.quantidadeProdutos() == 1 && copia.buscarProduto("BP-0999") != nullptr);
 
+    //Sprint 8 (handle/body): a copia e o mesmo banco (corpo compartilhado)
+    assert(copia.refCount() == 2);
     copia.buscarProduto("BP-0999")->setPreco(Dinheiro::reais(8.00));
-    assert(!original.buscarProduto("BP-0999")->temPreco());
+    assert(original.buscarProduto("BP-0999")->preco() == Dinheiro::reais(8.00));
+    copia.adicionarProduto(tomate());
+    assert(original.quantidadeProdutos() == 2);
 }
 
 void unit_BancoImpl_operatorAtribuicao(void){
