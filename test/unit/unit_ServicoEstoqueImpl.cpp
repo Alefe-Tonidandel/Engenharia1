@@ -5,8 +5,6 @@
  * Usa os cenarios 4.3 (entrada), 4.4 (venda) e 4.5 (consulta) da Sprint 2.
  * Usuarios: Joana Reis (Repositor, un. 1), Pedro Alves (Operador, un. 1) e
  * Rafael Lima (Gestor da Rede).
- * Obs.: o ponteiro devolvido no Resultado aponta para dentro do banco; por isso
- * os valores sao conferidos logo depois de cada chamada.
  */
 #include <cassert>
 #include "unit_ServicoEstoqueImpl.h"

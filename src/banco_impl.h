@@ -52,9 +52,15 @@ public:
     const Venda& venda(int i) const override;
 
 private:
-    std::vector<ProdutoImpl> produtos_; ///<catalogo
-    std::vector<LoteEstoqueImpl> lotes_; ///<lotes
-    std::vector<VendaImpl>       vendas_; ///<vendas
+    //apaga tds os objetos guardados e esvazia os vetores
+    void limpar();
+
+    //copia os dados criando objetos novos
+    void copiarDe(const BancoImpl& o);
+
+    std::vector<ProdutoImpl*> produtos_; ///<catalogo
+    std::vector<LoteEstoqueImpl*> lotes_; ///<lotes
+    std::vector<VendaImpl*>       vendas_; ///<vendas
     int proximoIdLote_, proximoIdVenda_; ///<proximo id de lote e id de venda 
 };
 

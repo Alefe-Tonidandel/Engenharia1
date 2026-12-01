@@ -3,31 +3,32 @@
 #include "usuario_impl.h"
 #include "data.h"
 #include "dinheiro.h"
+#include "fabrica_impl.h"
 
 int main() {
-    Fabrica fabrica;
-    Banco* banco = fabrica.criarBanco();
+    Fabrica* fabrica = new FabricaImpl();
+    Banco* banco = fabrica->criarBanco();
 
     Relogio::fixar(Data(2026, 10, 26));
-    UsuarioImpl uGestor(10, "Rafael Lima", Perfil::GestorRede, 0);
-    Sessao* gestor = fabrica.criarSessao(uGestor);
-    ServicoCadastros* cadastros = fabrica.criarServicoCadastros(*gestor, *banco);
+    Usuario* uGestor = fabrica->criarUsuario(10, "Rafael Lima", Perfil::GestorRede, 0);
+    Sessao* gestor = fabrica->criarSessao(*uGestor);
+    ServicoCadastros* cadastros = fabrica->criarServicoCadastros(*gestor, *banco);
 
     DadosProduto tomate = {"BP-1265", "Tomate italiano (kg)", "Hortifruti",
                            Dinheiro::reais(8.40), 20};
     cadastros->cadastrarProduto(tomate);
     cadastros->definirPrecoPadrao("BP-1265", Dinheiro::reais(11.20));
 
-    UsuarioImpl uRepo(21, "Joana Reis", Perfil::RepositorEstoque, 1);
-    Sessao* repo = fabrica.criarSessao(uRepo);
-    ServicoEstoque* estoque = fabrica.criarServicoEstoque(*repo, *banco);
+    Usuario* uRepo = fabrica->criarUsuario(21, "Joana Reis", Perfil::RepositorEstoque, 1);
+    Sessao* repo = fabrica->criarSessao(*uRepo);
+    ServicoEstoque* estoque = fabrica->criarServicoEstoque(*repo, *banco);
     estoque->registrarEntrada("BP-1265", 30, Data(2026, 10, 30));
     estoque->registrarEntrada("BP-1265", 50, Data(2026, 11, 5));
 
     Relogio::fixar(Data(2026, 10, 31));
-    UsuarioImpl uOp(31, "Pedro Alves", Perfil::OperadorCaixa, 1);
-    Sessao* op = fabrica.criarSessao(uOp);
-    ServicoEstoque* caixa = fabrica.criarServicoEstoque(*op, *banco);
+    Usuario* uOp = fabrica->criarUsuario(31, "Pedro Alves", Perfil::OperadorCaixa, 1);
+    Sessao* op = fabrica->criarSessao(uOp);
+    ServicoEstoque* caixa = fabrica->criarServicoEstoque(*op, *banco);
 
     Resultado<const Venda*> v = caixa->registrarVenda("BP-1265", 2);
     if (v.ok())
@@ -48,10 +49,14 @@ int main() {
 
     delete caixa;
     delete op;
+    delete uOp;
     delete estoque;
     delete repo;
+    delete uRepo;
     delete cadastros;
     delete gestor;
+    delete uGestor;
     delete banco;
+    delete fabrica;
     return 0;
 }

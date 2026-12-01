@@ -13,6 +13,7 @@
 #include "unit_Relogio.h"
 #include "unit_ItemEstoque.h"
 #include "unit_Resultado.h"
+#include "unit_FabricaImpl.h"
 
 int main() {
     std::cout << "Testes unitarios\n";
@@ -30,6 +31,7 @@ int main() {
     run_unit_tests_Relogio();
     run_unit_tests_ItemEstoque();
     run_unit_tests_Resultado();
+    run_unit_tests_FabricaImpl();
     std::cout << "Todos os testes unitarios passaram.\n";
     return 0;
 }
