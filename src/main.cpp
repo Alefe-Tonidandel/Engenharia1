@@ -1,6 +1,5 @@
 #include <iostream>
 #include "fabrica.h"
-#include "usuario_impl.h"
 #include "data.h"
 #include "dinheiro.h"
 #include "fabrica_impl.h"
