@@ -1,3 +1,7 @@
+/**
+ * @file fabrica.h
+ * @brief Interface Fabrica (padrão abstract factory)
+ */
 #ifndef FABRICA_H
 #define FABRICA_H
 
@@ -11,16 +15,12 @@
 
 class Fabrica {
 public:
-    Fabrica();
-    Fabrica(const Fabrica& o);
-    Fabrica& operator=(const Fabrica& o);
-    ~Fabrica();
-
-    Banco* criarBanco();
-    Usuario* criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade);
-    Sessao* criarSessao(const Usuario& u);
-    ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco);
-    ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco);
+    virtual ~Fabrica() {}
+    virtual Banco* criarBanco() = 0;
+    virtual Usuario* criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) = 0;
+    virtual Sessao* criarSessao(const Usuario& u) = 0;
+    virtual ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco) = 0;
+    virtual ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco) = 0;
 };
 
 #endif
