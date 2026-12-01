@@ -26,7 +26,7 @@ int main() {
 
     Relogio::fixar(Data(2026, 10, 31));
     Usuario* uOp = fabrica->criarUsuario(31, "Pedro Alves", Perfil::OperadorCaixa, 1);
-    Sessao* op = fabrica->criarSessao(uOp);
+    Sessao* op = fabrica->criarSessao(*uOp);
     ServicoEstoque* caixa = fabrica->criarServicoEstoque(*op, *banco);
 
     Resultado<const Venda*> v = caixa->registrarVenda("BP-1265", 2);
