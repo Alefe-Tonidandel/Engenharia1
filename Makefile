@@ -60,6 +60,7 @@ test: run_unit run_func
 
 docs:
 	doxygen Doxyfile
+	-explorer.exe "$$(wslpath -w docs/html/index.html)"
 
 clean:
 	rm -f bin/app bin/unit_testes bin/func_testes bin/*.so bin/*.pic.o
