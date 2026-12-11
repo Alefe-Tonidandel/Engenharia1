@@ -7,6 +7,7 @@ void unit_BancoImpl_operatorAtribuicao(void);
 void unit_BancoImpl_destrutor(void);
 void unit_BancoImpl_buscarProduto(void);
 void unit_BancoImpl_adicionarProduto(void);
+void unit_BancoImpl_carregarProduto(void);
 void unit_BancoImpl_quantidadeProdutos(void);
 void unit_BancoImpl_produto(void);
 void unit_BancoImpl_adicionarLote(void);

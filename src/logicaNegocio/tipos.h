@@ -7,26 +7,21 @@
 
 #include <string>
 
-// Perfis de acesso
 /**
- * @brief Perfis da rede
- * 
+ * @brief Perfis de acesso da rede
  */
 enum class Perfil { OperadorCaixa, RepositorEstoque, GerenteUnidade,
                     GestorRede, Administrador };
 
-// Um codigo de erro por regra de negocio
 /**
- * @brief Possiveis erros para as operações
- * 
+ * @brief Possiveis erros das operacoes (um codigo por regra de negocio)
  */
 enum class Erro { Nenhum, CampoVazio, Duplicado, QuantidadeInvalida,
                   CustoInvalido, PrecoAbaixoDoCusto, ValidadeVencida,
                   ProdutoSemPreco, NaoEncontrado, EstoqueInsuficiente,
-                  UnidadeNaoInformada, AcessoNegado };
+                  UnidadeNaoInformada, AcessoNegado, CredenciaisInvalidas,
+                  FalhaPersistencia };
 
-
-                  
 // (struct simples de dados: a copia gerada pelo compilador ja e correta)
 /**
  * @brief Resultado

@@ -1,3 +1,7 @@
+/**
+ * @file lote_impl.cpp
+ * @brief Implementacao de LoteEstoqueBody e LoteEstoqueImpl
+ */
 #include "lote_impl.h"
 
 // ---- LoteEstoqueBody ----
@@ -8,6 +12,12 @@ LoteEstoqueBody::LoteEstoqueBody(int id, int idUnidade, const std::string& codig
                                  int quantidade, const Data& dataEntrada, const Data& validade)
     : Body(), id_(id), idUnidade_(idUnidade), codigoProduto_(codigoProduto),
       quantidadeInicial_(quantidade), saldo_(quantidade),
+      dataEntrada_(dataEntrada), validade_(validade) {}
+LoteEstoqueBody::LoteEstoqueBody(int id, int idUnidade, const std::string& codigoProduto,
+                                 int quantidadeInicial, int saldo,
+                                 const Data& dataEntrada, const Data& validade)
+    : Body(), id_(id), idUnidade_(idUnidade), codigoProduto_(codigoProduto),
+      quantidadeInicial_(quantidadeInicial), saldo_(saldo),
       dataEntrada_(dataEntrada), validade_(validade) {}
 LoteEstoqueBody::~LoteEstoqueBody() {}
 
@@ -29,6 +39,12 @@ LoteEstoqueImpl::LoteEstoqueImpl(int id, int idUnidade, const std::string& codig
     : LoteEstoque(), Handle<LoteEstoqueBody>(new LoteEstoqueBody(id, idUnidade, codigoProduto,
                                                                  quantidade, dataEntrada,
                                                                  validade)) {}
+LoteEstoqueImpl::LoteEstoqueImpl(int id, int idUnidade, const std::string& codigoProduto,
+                                 int quantidadeInicial, int saldo,
+                                 const Data& dataEntrada, const Data& validade)
+    : LoteEstoque(), Handle<LoteEstoqueBody>(new LoteEstoqueBody(id, idUnidade, codigoProduto,
+                                                                 quantidadeInicial, saldo,
+                                                                 dataEntrada, validade)) {}
 LoteEstoqueImpl::LoteEstoqueImpl(const LoteEstoqueImpl& o)
     : LoteEstoque(), Handle<LoteEstoqueBody>(o) {}
 LoteEstoqueImpl& LoteEstoqueImpl::operator=(const LoteEstoqueImpl& o) {

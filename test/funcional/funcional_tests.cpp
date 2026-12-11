@@ -6,6 +6,10 @@
 #include "servico_estoque_impl.h"
 #include "sessao_impl.h"
 #include "regras_estoque.h"
+#include <memory>
+#include "fabrica_sqlite.h"
+#include "dados_iniciais.h"
+#include "banco_sqlite.h"
 
 // ---- apoio: monta o catalogo da Tabela 3 do Sprint 2 ----
 static void montarCatalogo(Banco& banco) {
@@ -206,4 +210,33 @@ void vendaFuncionalTest() {
     assert(cVendaGer.valor[0].validadeMaisProxima() == Data(2026, 11, 5));
 
     std::cout << "  vendaFuncionalTest OK\n";
+}
+
+// ============ Funcional 4: o mesmo fluxo sobre o SQLite (FabricaSQLite) ============
+void sqliteFuncionalTest() {
+    FabricaSQLite fabrica(":memory:");
+    std::unique_ptr<Banco> banco(fabrica.criarBanco());
+    assert(popularDadosIniciais(fabrica, *banco));
+
+    // login e servicos criados pela fabrica, como na aplicacao
+    std::unique_ptr<ServicoAutenticacao> auth(fabrica.criarServicoAutenticacao(*banco));
+    Resultado<std::shared_ptr<Sessao> > gerente = auth->entrar("fernanda", "1234");
+    assert(gerente.ok());
+    assert(auth->entrar("fernanda", "errada").erro == Erro::CredenciaisInvalidas);
+
+    std::unique_ptr<ServicoEstoque> estoque(fabrica.criarServicoEstoque(*gerente.valor, *banco));
+    Resultado<const Venda*> v = estoque->registrarVenda("BP-1265", 35);   // 30 do 1o lote + 5 do 2o
+    assert(v.ok() && v.valor->valorTotal() == Dinheiro::reais(392.00));
+    assert(estoque->registrarVenda("BP-0999", 1).erro == Erro::ProdutoSemPreco);
+
+    Resultado<std::shared_ptr<const ComponenteCatalogo> > arvore = estoque->consultarCatalogo(FiltroEstoque());
+    assert(arvore.ok() && arvore.valor->nome() == "Unidade 1");
+    assert(arvore.valor->quantidadeValida() == 45 + 100 + 40);
+
+    // o que esta gravado no SQLite (relido pelos mappers, nao da memoria)
+    BancoSQLite relido;
+    assert(relido.quantidadeVendas() == 1);
+    assert(relido.buscarLote(1)->saldo() == 0 && relido.buscarLote(2)->saldo() == 45);
+
+    std::cout << "  sqliteFuncionalTest OK\n";
 }

@@ -21,7 +21,7 @@ void unit_BancoImpl_construtor(void){
 
 void unit_BancoImpl_copyConstrutor(void){
     BancoImpl original;
-    original.adicionarProduto(feijao());
+    original.carregarProduto(feijao());
     BancoImpl copia(original);
     assert(copia.quantidadeProdutos() == 1 && copia.buscarProduto("BP-0999") != nullptr);
 
@@ -30,13 +30,13 @@ void unit_BancoImpl_copyConstrutor(void){
     assert(copia.buscarProduto("BP-0999") == original.buscarProduto("BP-0999")); //mesmo objeto
     copia.buscarProduto("BP-0999")->setPreco(Dinheiro::reais(8.00));
     assert(original.buscarProduto("BP-0999")->preco() == Dinheiro::reais(8.00));
-    copia.adicionarProduto(tomate());
+    copia.carregarProduto(tomate());
     assert(original.quantidadeProdutos() == 2);
 }
 
 void unit_BancoImpl_operatorAtribuicao(void){
     BancoImpl original;
-    original.adicionarProduto(tomate());
+    original.carregarProduto(tomate());
     original.adicionarLote(1, "BP-1265", 30, Data(2026, 10, 26), Data(2026, 10, 30));
     BancoImpl b;
     b = original;
@@ -45,14 +45,14 @@ void unit_BancoImpl_operatorAtribuicao(void){
 
 void unit_BancoImpl_destrutor(void){
     BancoImpl* banco = new BancoImpl();
-    banco->adicionarProduto(tomate());
+    banco->carregarProduto(tomate());
     delete banco;   
 
 }
 
 void unit_BancoImpl_buscarProduto(void){
     BancoImpl banco;
-    banco.adicionarProduto(tomate());
+    banco.carregarProduto(tomate());
     assert(banco.buscarProduto("BP-1265") != nullptr && banco.buscarProduto("BP-1265")->nome() == "Tomate italiano (kg)" && banco.buscarProduto("BP-0000") == nullptr);   // nao existe no catalogo
  
 }
@@ -60,8 +60,16 @@ void unit_BancoImpl_buscarProduto(void){
 
 void unit_BancoImpl_adicionarProduto(void){
     BancoImpl banco;
-    banco.adicionarProduto(tomate());
-    banco.adicionarProduto(feijao());
+    DadosProduto d = {"BP-1265", "Tomate italiano (kg)", "Hortifruti", Dinheiro::reais(8.40), 20};
+    const Produto& p = banco.adicionarProduto(d);     // o banco cria o produto
+    assert(&p == banco.buscarProduto("BP-1265"));
+    assert(p.custo() == Dinheiro::reais(8.40) && !p.temPreco());
+}
+
+void unit_BancoImpl_carregarProduto(void){
+    BancoImpl banco;
+    banco.carregarProduto(tomate());
+    banco.carregarProduto(feijao());
     const Produto* t = banco.buscarProduto("BP-1265");
     assert(t->custo() == Dinheiro::reais(8.40));
     assert(t->preco() == Dinheiro::reais(11.20));     // o preco tambem e guardado
@@ -70,15 +78,15 @@ void unit_BancoImpl_adicionarProduto(void){
 
 void unit_BancoImpl_quantidadeProdutos(void){
     BancoImpl banco;
-    banco.adicionarProduto(tomate());
-    banco.adicionarProduto(feijao());
+    banco.carregarProduto(tomate());
+    banco.carregarProduto(feijao());
     assert(banco.quantidadeProdutos() == 2);
 }
 
 void unit_BancoImpl_produto(void){
     BancoImpl banco;
-    banco.adicionarProduto(tomate());
-    banco.adicionarProduto(feijao());
+    banco.carregarProduto(tomate());
+    banco.carregarProduto(feijao());
     assert(banco.produto(0).codigo() == "BP-1265");   // na ordem em que foram adicionados
     assert(banco.produto(1).codigo() == "BP-0999");
 }
@@ -161,6 +169,7 @@ void run_unit_tests_BancoImpl(void){
     unit_BancoImpl_destrutor();
     unit_BancoImpl_buscarProduto();
     unit_BancoImpl_adicionarProduto();
+    unit_BancoImpl_carregarProduto();
     unit_BancoImpl_quantidadeProdutos();
     unit_BancoImpl_produto();
     unit_BancoImpl_adicionarLote();

@@ -11,9 +11,9 @@ mais o executavel que as monta:
 | Componente | Pasta | Conteudo | Depende de |
 |---|---|---|---|
 | <b>logicaNegocio.dll</b> | src/logicaNegocio | interfaces, entidades, tipos de valor, servicos e regras (RegrasEstoque) | nada |
-| <b>acessoDados.dll</b>   | src/acessoDados   | implementacoes da interface Banco (BancoImpl) | logicaNegocio |
+| <b>acessoDados.dll</b>   | src/acessoDados   | implementacoes da interface Banco (BancoImpl em memoria, BancoSQLite), Data Mappers e ConexaoBanco | logicaNegocio, Qt Sql |
 | <b>apresentacao.dll</b>  | src/apresentacao  | telas Qt feitas no Qt Designer (arquivos .ui da pasta ui) | logicaNegocio, Qt Widgets |
-| <b>bompreco.exe</b>      | src/app           | main e a fabrica concreta (FabricaImpl, biblioteca estatica composicao) | as tres |
+| <b>bompreco.exe</b>      | src/app           | main, fabricas concretas (FabricaMemoria, FabricaSQLite), regras escolhidas e carga inicial (biblioteca estatica composicao) | as tres |
 
 A apresentacao nunca conhece o acesso a dados: as telas recebem as
 interfaces dos servicos por injecao no construtor, e os servicos recebem a
@@ -28,6 +28,48 @@ usa). O build e feito com CMake (Qt 6 / MinGW no Windows).
 Todas as entidades, o banco e os servicos tem uma interface (classe abstrata)
 separada da classe concreta (sufixo Impl).
 
+@section padroes Padroes de projeto (Sprint 10)
+
+- <b>Singleton</b>: ConexaoBanco. Construtor privado, copia proibida e uma
+  unica instancia (instancia()), definida dentro de acessoDados.dll para ser
+  a mesma em todos os componentes.
+- <b>Abstract Factory</b>: a interface Fabrica cria a familia de objetos do
+  sistema; FabricaMemoria e FabricaSQLite sao as duas familias concretas.
+  Dentro delas, criarBanco() e um <b>Factory Method</b> de FabricaBaseBody,
+  implementado por FabricaMemoriaBody (BancoImpl) e FabricaSQLiteBody
+  (BancoSQLite).
+- <b>Composite</b>: ComponenteCatalogo, com CategoriaCatalogo (composto) e
+  ItemCatalogo (folha). ServicoEstoque::consultarCatalogo monta a arvore
+  unidade > categoria > subcategoria ("Mercearia/Graos") > produto, e os
+  totais (quantidade, valor a custo, abaixo do minimo) de cada no sao a soma
+  dos filhos.
+- <b>Data Mapper</b>: MapperProduto, MapperLote, MapperVenda e MapperUsuario
+  traduzem entre as entidades e as tabelas. As entidades nao conhecem SQL.
+  BancoSQLite junta os mappers a um identity map (um BancoImpl): cada linha
+  vira um unico objeto e os ponteiros devolvidos continuam validos.
+
+@section ioc Inversao de controle em tempo de compilacao
+
+ServicoCadastrosGenerico e ServicoEstoqueGenerico sao templates que recebem
+uma classe de regras (regras_negocio.h). O servico implementa o fluxo do caso
+de uso e chama a classe de regras nos pontos de decisao: quem pode cadastrar,
+registrar entrada, vender e consultar, e em que ordem os lotes sao baixados.
+A aplicacao escolhe as regras em src/app/regras_aplicacao.h
+(typedef RegrasPadrao RegrasAplicacao) e a fabrica cria os servicos com elas.
+As regras padrao sao instanciadas explicitamente dentro de logicaNegocio.dll
+(extern template), entao continuam na camada de logica. Os testes
+(unit_Regras.cpp) compilam o mesmo servico com RegrasSaidaFIFO e com regras de
+acesso proprias e verificam que o comportamento muda.
+
+@section banco Banco de dados
+
+SQLite pelo modulo Qt Sql. O esquema esta documentado em ConexaoBanco. A venda
+(baixa dos lotes e registro) e gravada numa transacao: se o SQLite recusar
+qualquer passo, nada e gravado e o identity map e recarregado. As gravacoes
+que falham viram ErroPersistencia na camada de dados e Erro::FalhaPersistencia
+nos servicos. As senhas sao guardadas como hash
+(ServicoAutenticacaoImpl::calcularHash).
+
 @section handlebody Sprint 8 - Handle/Body (Bridge)
 
 Todas as classes concretas usam o template do idioma Handle/Body
@@ -39,13 +81,17 @@ foi dividida em duas:
   implementa a interface so delegando para o corpo (pImpl_).
 
 A Fabrica segue o mesmo modelo: a interface abstrata Fabrica (Sprint 7)
-e implementada por FabricaImpl, que e o handle de FabricaBody.
+e implementada por FabricaMemoria e FabricaSQLite, handles de FabricaMemoriaBody
+e FabricaSQLiteBody.
 O BancoBody guarda os objetos por ponteiro (correcao da Sprint 7), entao
 as referencias devolvidas pelo banco continuam validas quando ele cresce.
 
 Classes com Handle/Body: UsuarioImpl, SessaoImpl, ProdutoImpl,
-LoteEstoqueImpl, VendaImpl, BancoImpl, ServicoCadastrosImpl,
-ServicoEstoqueImpl, FabricaImpl, Data, Dinheiro, ItemEstoque.
+LoteEstoqueImpl, VendaImpl, BancoImpl, BancoSQLite, ServicoCadastrosGenerico,
+ServicoEstoqueGenerico, ServicoAutenticacaoImpl, FabricaMemoria,
+FabricaSQLite, Data, Dinheiro, ItemEstoque. Ficaram de fora, alem das
+citadas abaixo: ConexaoBanco (Singleton, nao pode ser copiado), os Data
+Mappers (sem estado) e os nos do Composite (dono unico, nunca copiados).
 Relogio so tem membros estaticos e nao pode ser instanciado, e Resultado,
 DadosProduto e FiltroEstoque sao structs de dados, por isso ficaram de fora.
 

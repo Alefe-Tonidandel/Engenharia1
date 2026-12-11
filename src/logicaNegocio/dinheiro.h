@@ -42,6 +42,11 @@ public:
      * @return Dinheiro equivalente em centavos (1120)
      */
     static Dinheiro reais(double r);              // reais(11.20) -> 1120 centavos
+    /**
+     * @brief Cria um valor a partir de centavos, sem passar por double
+     * @param centavos valor em centavos (ex.: 1120 = R$ 11,20)
+     */
+    static Dinheiro centavosExatos(int64_t centavos);
     int64_t centavos() const;
     Dinheiro operator*(int qtd) const;
     bool operator<(const Dinheiro& o) const;

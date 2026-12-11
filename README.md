@@ -8,7 +8,7 @@ camadas: `bompreco.exe` + `logicaNegocio.dll`, `acessoDados.dll` e
 
 ```
 src/logicaNegocio   interfaces, entidades e serviços      -> logicaNegocio.dll
-src/acessoDados     implementações de Banco                -> acessoDados.dll
+src/acessoDados     Banco em memória e SQLite, mappers     -> acessoDados.dll
 src/apresentacao    telas Qt (ui/*.ui, Qt Designer)        -> apresentacao.dll
 src/app             main + fábrica concreta                -> bompreco.exe
 test/unit           testes unitários
@@ -29,10 +29,13 @@ ctest --test-dir build --output-on-failure
 build\bin\bompreco.exe
 ```
 
-**Linux:** `sudo apt install cmake ninja-build qt6-base-dev`, depois os mesmos
+**Linux:** `sudo apt install cmake ninja-build qt6-base-dev libqt6sql6-sqlite`, depois os mesmos
 comandos `cmake`/`ctest` (sem o `set PATH`).
 
-O executável e as três DLLs ficam juntos em `build/bin`. Para gerar a
+O executável e as três DLLs ficam juntos em `build/bin`. Na primeira execução
+o app cria `bompreco.db` (SQLite) ao lado do executável, com os dados de
+demonstração. Usuários: `admin`/`admin`, e `rafael` (gestor), `joana`
+(repositora), `pedro` (caixa), `fernanda` (gerente), todos com senha `1234`. Para gerar a
 documentação: `cmake --build build --target docs` (saída em `docs/html`).
 
 ## Fluxo de trabalho (GitFlow)

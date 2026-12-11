@@ -6,4 +6,6 @@ void cadastroFuncionalTest();   // Gestor da Rede: catalogo e preco padrao
 void entradaFuncionalTest();    // Repositor de Estoque: entrada de lotes
 void vendaFuncionalTest();      // Operador de Caixa: venda pelo lote que vence primeiro
 
+void sqliteFuncionalTest();    // os fluxos acima sobre o SQLite, criados pela fabrica
+
 #endif

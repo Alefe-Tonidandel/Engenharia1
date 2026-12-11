@@ -23,10 +23,10 @@ static void montarCatalogo(BancoImpl& banco) {
     ProdutoImpl leite("BP-0720", "Leite integral 1 L", "Laticinios", Dinheiro::reais(3.60), 60);
     leite.setPreco(Dinheiro::reais(4.49));
     ProdutoImpl feijao("BP-0999", "Feijao preto 1 kg", "Mercearia", Dinheiro::reais(6.80), 30);
-    banco.adicionarProduto(tomate);
-    banco.adicionarProduto(arroz);
-    banco.adicionarProduto(leite);
-    banco.adicionarProduto(feijao);                   // sem preco
+    banco.carregarProduto(tomate);
+    banco.carregarProduto(arroz);
+    banco.carregarProduto(leite);
+    banco.carregarProduto(feijao);                   // sem preco
 }
 
 // Lotes da Tabela 4 (entrada em 26/10/2026, unidade 1)

@@ -18,6 +18,9 @@ public:
     LoteEstoqueBody();
     LoteEstoqueBody(int id, int idUnidade, const std::string& codigoProduto, int quantidade,
                     const Data& dataEntrada, const Data& validade);
+    LoteEstoqueBody(int id, int idUnidade, const std::string& codigoProduto,
+                    int quantidadeInicial, int saldo,
+                    const Data& dataEntrada, const Data& validade);
     ~LoteEstoqueBody();
 
     int id() const;
@@ -56,6 +59,20 @@ class LOGICA_API LoteEstoqueImpl : public LoteEstoque, public Handle<LoteEstoque
          * @param validade Validade do lote 
          */
         LoteEstoqueImpl(int id, int idUnidade, const std::string& codigoProduto, int quantidade, const Data& dataEntrada, const Data& validade);
+        /**
+         * @brief Recria um lote ja existente, com o saldo que ele tinha
+         * @details Usado pela camada de acesso a dados ao carregar os lotes.
+         * @param id                Identificacao do lote
+         * @param idUnidade         Unidade do lote
+         * @param codigoProduto     Codigo do produto
+         * @param quantidadeInicial Quantidade que chegou
+         * @param saldo             Quantidade que ainda resta
+         * @param dataEntrada       Data de recebimento
+         * @param validade          Validade do lote
+         */
+        LoteEstoqueImpl(int id, int idUnidade, const std::string& codigoProduto,
+                        int quantidadeInicial, int saldo,
+                        const Data& dataEntrada, const Data& validade);
         LoteEstoqueImpl(const LoteEstoqueImpl& o);
         LoteEstoqueImpl& operator=(const LoteEstoqueImpl& o);
         ~LoteEstoqueImpl();

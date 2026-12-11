@@ -34,7 +34,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 if(BOMPRECO_GUI)
-    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    find_package(Qt6 REQUIRED COMPONENTS Sql Widgets)
+else()
+    find_package(Qt6 REQUIRED COMPONENTS Sql)
 endif()
 
 add_subdirectory(src/logicaNegocio)
