@@ -38,8 +38,15 @@ public:
     Resultado<std::vector<ItemEstoque> > consultarEstoque(const FiltroEstoque& filtro);
     /// @see ServicoEstoque::consultarCatalogo
     Resultado<std::shared_ptr<const ComponenteCatalogo> > consultarCatalogo(const FiltroEstoque& filtro);
+    bool podeRegistrarEntrada() const; ///< @see ServicoEstoque::podeRegistrarEntrada
+    bool podeRegistrarVenda() const;   ///< @see ServicoEstoque::podeRegistrarVenda
+    bool podeConsultarEstoque() const; ///< @see ServicoEstoque::podeConsultarEstoque
+    bool consultaExigeUnidade() const; ///< @see ServicoEstoque::consultaExigeUnidade
 
 private:
+    /// perfil do usuario logado, ou false se nao houver sessao
+    bool perfil(Perfil& p) const;
+
     /**
      * @brief Decide qual unidade o usuario logado pode consultar
      * @param filtro    filtro recebido
@@ -71,6 +78,10 @@ public:
     Resultado<const Venda*> registrarVenda(const std::string& codigo, int quantidade) override;
     Resultado<std::vector<ItemEstoque> > consultarEstoque(const FiltroEstoque& filtro) override;
     Resultado<std::shared_ptr<const ComponenteCatalogo> > consultarCatalogo(const FiltroEstoque& filtro) override;
+    bool podeRegistrarEntrada() const override;
+    bool podeRegistrarVenda() const override;
+    bool podeConsultarEstoque() const override;
+    bool consultaExigeUnidade() const override;
 };
 
 // ======================= implementacao do template =======================
@@ -268,6 +279,37 @@ ServicoEstoqueBody<Regras>::consultarCatalogo(const FiltroEstoque& filtro) {
 }
 
 template <class Regras>
+bool ServicoEstoqueBody<Regras>::perfil(Perfil& p) const {
+    if (!sessao_ || !banco_) return false;
+    p = sessao_->usuario().perfil();
+    return true;
+}
+
+template <class Regras>
+bool ServicoEstoqueBody<Regras>::podeRegistrarEntrada() const {
+    Perfil p;
+    return perfil(p) && Regras::podeRegistrarEntrada(p);
+}
+
+template <class Regras>
+bool ServicoEstoqueBody<Regras>::podeRegistrarVenda() const {
+    Perfil p;
+    return perfil(p) && Regras::podeRegistrarVenda(p);
+}
+
+template <class Regras>
+bool ServicoEstoqueBody<Regras>::podeConsultarEstoque() const {
+    Perfil p;
+    return perfil(p) && (Regras::consultaSoPropriaUnidade(p) || Regras::consultaQualquerUnidade(p));
+}
+
+template <class Regras>
+bool ServicoEstoqueBody<Regras>::consultaExigeUnidade() const {
+    Perfil p;
+    return perfil(p) && Regras::consultaQualquerUnidade(p);
+}
+
+template <class Regras>
 ServicoEstoqueGenerico<Regras>::ServicoEstoqueGenerico()
     : ServicoEstoque(), Handle<ServicoEstoqueBody<Regras> >() {}
 
@@ -313,6 +355,26 @@ template <class Regras>
 Resultado<std::shared_ptr<const ComponenteCatalogo> >
 ServicoEstoqueGenerico<Regras>::consultarCatalogo(const FiltroEstoque& filtro) {
     return this->pImpl_->consultarCatalogo(filtro);
+}
+
+template <class Regras>
+bool ServicoEstoqueGenerico<Regras>::podeRegistrarEntrada() const {
+    return this->pImpl_->podeRegistrarEntrada();
+}
+
+template <class Regras>
+bool ServicoEstoqueGenerico<Regras>::podeRegistrarVenda() const {
+    return this->pImpl_->podeRegistrarVenda();
+}
+
+template <class Regras>
+bool ServicoEstoqueGenerico<Regras>::podeConsultarEstoque() const {
+    return this->pImpl_->podeConsultarEstoque();
+}
+
+template <class Regras>
+bool ServicoEstoqueGenerico<Regras>::consultaExigeUnidade() const {
+    return this->pImpl_->consultaExigeUnidade();
 }
 
 // As regras padrao sao instanciadas uma unica vez, dentro da DLL

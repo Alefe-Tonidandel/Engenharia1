@@ -28,6 +28,25 @@ usa). O build e feito com CMake (Qt 6 / MinGW no Windows).
 Todas as entidades, o banco e os servicos tem uma interface (classe abstrata)
 separada da classe concreta (sufixo Impl).
 
+@section gui Interface grafica (Qt Designer)
+
+As telas ficam em apresentacao.dll; o layout de cada uma e um arquivo .ui do
+Qt Designer (src/apresentacao/ui) e a classe C++ so liga os widgets aos
+servicos:
+
+| Tela | Caso de uso | Servico chamado |
+|---|---|---|
+| TelaCaixa | Operador de caixa registra vendas | ServicoEstoque::registrarVenda |
+| TelaEntradaEstoque | Repositor/gerente registra a entrada de lotes | ServicoEstoque::registrarEntrada |
+| TelaConsultaEstoque | Consulta do estoque em arvore (Composite) | ServicoEstoque::consultarCatalogo |
+| TelaCadastroProduto | Gestor cadastra produtos e define o preco padrao | ServicoCadastros |
+
+Nao ha login: na JanelaPrincipal o campo "Operando como" escolhe o usuario.
+O ControladorSessao recebe a Fabrica e o Banco (interfaces) e cria a Sessao e
+os servicos desse usuario. As abas aparecem conforme o servico responde
+(podeGerirCatalogo, podeRegistrarEntrada, podeRegistrarVenda,
+podeConsultarEstoque), entao as regras de perfil continuam so na logica.
+
 @section padroes Padroes de projeto (Sprint 10)
 
 - <b>Singleton</b>: ConexaoBanco. Construtor privado, copia proibida e uma
@@ -67,8 +86,7 @@ SQLite pelo modulo Qt Sql. O esquema esta documentado em ConexaoBanco. A venda
 (baixa dos lotes e registro) e gravada numa transacao: se o SQLite recusar
 qualquer passo, nada e gravado e o identity map e recarregado. As gravacoes
 que falham viram ErroPersistencia na camada de dados e Erro::FalhaPersistencia
-nos servicos. As senhas sao guardadas como hash
-(ServicoAutenticacaoImpl::calcularHash).
+nos servicos.
 
 @section handlebody Sprint 8 - Handle/Body (Bridge)
 
@@ -88,7 +106,7 @@ as referencias devolvidas pelo banco continuam validas quando ele cresce.
 
 Classes com Handle/Body: UsuarioImpl, SessaoImpl, ProdutoImpl,
 LoteEstoqueImpl, VendaImpl, BancoImpl, BancoSQLite, ServicoCadastrosGenerico,
-ServicoEstoqueGenerico, ServicoAutenticacaoImpl, FabricaMemoria,
+ServicoEstoqueGenerico, FabricaMemoria,
 FabricaSQLite, Data, Dinheiro, ItemEstoque. Ficaram de fora, alem das
 citadas abaixo: ConexaoBanco (Singleton, nao pode ser copiado), os Data
 Mappers (sem estado) e os nos do Composite (dono unico, nunca copiados).

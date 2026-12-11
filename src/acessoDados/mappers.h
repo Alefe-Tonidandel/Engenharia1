@@ -62,16 +62,10 @@ public:
  */
 class DADOS_API MapperUsuario {
 public:
-    /// Linha da tabela usuarios: o usuario e as credenciais
-    struct Registro {
-        UsuarioImpl usuario;   ///< dados do usuario
-        std::string login;     ///< login
-        std::string hashSenha; ///< hash da senha
-    };
     /// Todos os usuarios, em ordem de id
-    std::vector<Registro> carregarTodos() const;
-    /// INSERT de um usuario com login e hash da senha
-    void inserir(const DadosUsuario& dados, const std::string& hashSenha) const;
+    std::vector<UsuarioImpl> carregarTodos() const;
+    /// INSERT de um usuario
+    void inserir(const DadosUsuario& dados) const;
 };
 
 #endif

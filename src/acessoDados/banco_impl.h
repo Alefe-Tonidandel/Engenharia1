@@ -52,25 +52,18 @@ public:
     const Venda& venda(int i) const;
     int proximoIdVenda() const;
 
-    const Usuario& adicionarUsuario(const DadosUsuario& dados, const std::string& hashSenha);
-    const Usuario* buscarUsuarioPorLogin(const std::string& login) const;
-    std::string hashSenha(int idUsuario) const;
+    const Usuario& adicionarUsuario(const DadosUsuario& dados);
+    const Usuario* buscarUsuario(int id) const;
     int quantidadeUsuarios() const;
+    const Usuario& usuario(int i) const;
 
 private:
-    /// usuario guardado junto com as credenciais
-    struct RegistroUsuario {
-        UsuarioImpl* usuario;   ///< usuario (o corpo e dono)
-        std::string  login;     ///< login
-        std::string  hashSenha; ///< hash da senha
-    };
-
     void limpar(); ///< apaga todos os objetos guardados e esvazia os vetores
 
     std::vector<ProdutoImpl*>     produtos_; ///< catalogo
     std::vector<LoteEstoqueImpl*> lotes_;    ///< lotes
     std::vector<VendaImpl*>       vendas_;   ///< vendas
-    std::vector<RegistroUsuario>  usuarios_; ///< usuarios e credenciais
+    std::vector<UsuarioImpl*>     usuarios_; ///< usuarios
     int proximoIdLote_;  ///< id do proximo lote criado
     int proximoIdVenda_; ///< id da proxima venda criada
 };
@@ -114,11 +107,10 @@ public:
     int quantidadeVendas() const override;
     const Venda& venda(int i) const override;
 
-    const Usuario& adicionarUsuario(const DadosUsuario& dados,
-                                    const std::string& hashSenha) override;
-    const Usuario* buscarUsuarioPorLogin(const std::string& login) const override;
-    std::string hashSenha(int idUsuario) const override;
+    const Usuario& adicionarUsuario(const DadosUsuario& dados) override;
+    const Usuario* buscarUsuario(int id) const override;
     int quantidadeUsuarios() const override;
+    const Usuario& usuario(int i) const override;
 
     void iniciarTransacao() override;   ///< nao faz nada (memoria)
     void confirmarTransacao() override; ///< nao faz nada (memoria)

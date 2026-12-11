@@ -19,8 +19,7 @@ enum class Perfil { OperadorCaixa, RepositorEstoque, GerenteUnidade,
 enum class Erro { Nenhum, CampoVazio, Duplicado, QuantidadeInvalida,
                   CustoInvalido, PrecoAbaixoDoCusto, ValidadeVencida,
                   ProdutoSemPreco, NaoEncontrado, EstoqueInsuficiente,
-                  UnidadeNaoInformada, AcessoNegado, CredenciaisInvalidas,
-                  FalhaPersistencia };
+                  UnidadeNaoInformada, AcessoNegado, FalhaPersistencia };
 
 // (struct simples de dados: a copia gerada pelo compilador ja e correta)
 /**

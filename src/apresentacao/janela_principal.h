@@ -8,37 +8,46 @@
 #include <QMainWindow>
 #include "apresentacao_global.h"
 
-class ServicoEstoque;
+class ControladorSessao;
+class TelaCadastroProduto;
+class TelaEntradaEstoque;
+class TelaCaixa;
+class TelaConsultaEstoque;
 
 namespace Ui { class JanelaPrincipal; }
 
 /**
- * @brief Janela principal do sistema
- * @details So conhece a interface ServicoEstoque, recebida por injecao no
- *          construtor: nao cria objetos da logica nem do acesso a dados e nao
- *          tem regra de negocio. O layout fica em ui/janela_principal.ui
- *          (Qt Designer).
+ * @brief Janela principal: escolha do usuario em operacao e abas dos casos de uso
+ * @details Layout em ui/janela_principal.ui (Qt Designer). Nao ha login: o
+ *          campo "Operando como" escolhe o usuario. Cada aba (cadastro,
+ *          entrada, caixa, consulta) so aparece se o servico do usuario
+ *          disser que ele pode usa-la (podeGerirCatalogo, podeRegistrarVenda,
+ *          ...): a janela nao repete as regras de perfil da logica.
  */
 class APRESENTACAO_API JanelaPrincipal : public QMainWindow {
     Q_OBJECT
 
 public:
     /**
-     * @brief Cria a janela
-     * @param estoque servico usado nas consultas (nao e apagado pela janela;
-     *                deve viver mais que ela)
-     * @param parent  widget pai do Qt
+     * @brief Cria a janela e passa a operar como o primeiro usuario cadastrado
+     * @param controlador controlador da sessao (injetado; deve viver mais que a janela)
+     * @param parent      widget pai do Qt
      */
-    explicit JanelaPrincipal(ServicoEstoque& estoque, QWidget* parent = nullptr);
+    explicit JanelaPrincipal(ControladorSessao& controlador, QWidget* parent = nullptr);
     ~JanelaPrincipal() override; ///< destrutor
 
 public slots:
-    /// Consulta o estoque pelo servico e preenche a tabela
-    void atualizarEstoque();
+    void escolherUsuario(int indice); ///< item escolhido em cmbUsuario
+    void aoMudarSessao();             ///< mostra o perfil e as abas permitidas
+    void mostrarSobre();              ///< menu Ajuda > Sobre
 
 private:
-    Ui::JanelaPrincipal* ui_;   ///< widgets gerados pelo uic a partir do .ui
-    ServicoEstoque&      estoque_; ///< servico injetado
+    Ui::JanelaPrincipal* ui_;          ///< widgets gerados pelo uic
+    ControladorSessao&   controlador_; ///< controlador injetado
+    TelaCadastroProduto* telaCadastro_; ///< aba de cadastro (pertence a abas)
+    TelaEntradaEstoque*  telaEntrada_;  ///< aba de entrada (pertence a abas)
+    TelaCaixa*           telaCaixa_;    ///< aba do caixa (pertence a abas)
+    TelaConsultaEstoque* telaConsulta_; ///< aba de consulta (pertence a abas)
 };
 
 #endif

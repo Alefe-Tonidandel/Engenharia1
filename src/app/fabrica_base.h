@@ -31,7 +31,6 @@ public:
     Sessao* criarSessao(const Usuario& u);
     ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco);
     ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco);
-    ServicoAutenticacao* criarServicoAutenticacao(Banco& banco);
 };
 
 /**
@@ -52,9 +51,6 @@ public:
     }
     ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco) override {
         return this->pImpl_->criarServicoEstoque(sessao, banco);
-    }
-    ServicoAutenticacao* criarServicoAutenticacao(Banco& banco) override {
-        return this->pImpl_->criarServicoAutenticacao(banco);
     }
 
 protected:

@@ -7,7 +7,6 @@
 #include "sessao_impl.h"
 #include "servico_cadastros_impl.h"
 #include "servico_estoque_impl.h"
-#include "servico_autenticacao_impl.h"
 #include "regras_aplicacao.h"
 
 FabricaBaseBody::FabricaBaseBody() : Body() {}
@@ -25,7 +24,4 @@ ServicoCadastros* FabricaBaseBody::criarServicoCadastros(const Sessao& sessao, B
 }
 ServicoEstoque* FabricaBaseBody::criarServicoEstoque(const Sessao& sessao, Banco& banco) {
     return new ServicoEstoqueGenerico<RegrasAplicacao>(sessao, banco);
-}
-ServicoAutenticacao* FabricaBaseBody::criarServicoAutenticacao(Banco& banco) {
-    return new ServicoAutenticacaoImpl(banco);
 }

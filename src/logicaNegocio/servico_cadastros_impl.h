@@ -32,8 +32,8 @@ public:
     /// @see ServicoCadastros::definirPrecoPadrao
     Resultado<const Produto*> definirPrecoPadrao(const std::string& codigo,
                                                  const Dinheiro& preco);
-private:
     bool podeGerirCatalogo() const; ///< sessao valida e perfil aceito pelas Regras
+private:
     const Sessao* sessao_; ///< usuario logado
     Banco*        banco_;  ///< repositorio
 };
@@ -56,6 +56,7 @@ public:
     Resultado<const Produto*> cadastrarProduto(const DadosProduto& dados) override;
     Resultado<const Produto*> definirPrecoPadrao(const std::string& codigo,
                                                  const Dinheiro& preco) override;
+    bool podeGerirCatalogo() const override;
 };
 
 // ======================= implementacao do template =======================
@@ -160,6 +161,11 @@ Resultado<const Produto*>
 ServicoCadastrosGenerico<Regras>::definirPrecoPadrao(const std::string& codigo,
                                                      const Dinheiro& preco) {
     return this->pImpl_->definirPrecoPadrao(codigo, preco);
+}
+
+template <class Regras>
+bool ServicoCadastrosGenerico<Regras>::podeGerirCatalogo() const {
+    return this->pImpl_->podeGerirCatalogo();
 }
 
 // As regras padrao sao instanciadas uma unica vez, dentro da DLL

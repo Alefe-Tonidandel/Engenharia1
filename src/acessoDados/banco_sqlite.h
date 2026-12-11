@@ -51,10 +51,10 @@ public:
     int quantidadeVendas() const;
     const Venda& venda(int i) const;
 
-    const Usuario& adicionarUsuario(const DadosUsuario& dados, const std::string& hashSenha);
-    const Usuario* buscarUsuarioPorLogin(const std::string& login) const;
-    std::string hashSenha(int idUsuario) const;
+    const Usuario& adicionarUsuario(const DadosUsuario& dados);
+    const Usuario* buscarUsuario(int id) const;
     int quantidadeUsuarios() const;
+    const Usuario& usuario(int i) const;
 
     void iniciarTransacao();
     void confirmarTransacao();
@@ -106,11 +106,10 @@ public:
     int quantidadeVendas() const override;
     const Venda& venda(int i) const override;
 
-    const Usuario& adicionarUsuario(const DadosUsuario& dados,
-                                    const std::string& hashSenha) override;
-    const Usuario* buscarUsuarioPorLogin(const std::string& login) const override;
-    std::string hashSenha(int idUsuario) const override;
+    const Usuario& adicionarUsuario(const DadosUsuario& dados) override;
+    const Usuario* buscarUsuario(int id) const override;
     int quantidadeUsuarios() const override;
+    const Usuario& usuario(int i) const override;
 
     void iniciarTransacao() override;
     void confirmarTransacao() override;

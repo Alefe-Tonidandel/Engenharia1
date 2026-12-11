@@ -10,7 +10,6 @@ void unit_FabricaMemoria_criarUsuario(void);
 void unit_FabricaMemoria_criarSessao(void);
 void unit_FabricaMemoria_criarServicoCadastros(void);
 void unit_FabricaMemoria_criarServicoEstoque(void);
-void unit_FabricaMemoria_criarServicoAutenticacao(void);
 void run_unit_tests_FabricaMemoria(void);
 
 #endif

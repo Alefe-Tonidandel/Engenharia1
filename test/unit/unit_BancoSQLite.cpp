@@ -48,8 +48,8 @@ void unit_BancoSQLite_persistencia(void){
         banco.lote(1).baixar(8);
         banco.atualizarLote(banco.lote(1));
         banco.adicionarVenda(1, "BP-1265", 8, Dinheiro::reais(89.60), Data(2026, 10, 28), 31);
-        DadosUsuario u = {31, "Pedro Alves", Perfil::OperadorCaixa, 1, "pedro"};
-        banco.adicionarUsuario(u, "hash-do-pedro");
+        DadosUsuario u = {31, "Pedro Alves", Perfil::OperadorCaixa, 1};
+        banco.adicionarUsuario(u);
     }
     ConexaoBanco::instancia().fechar();
 
@@ -72,9 +72,9 @@ void unit_BancoSQLite_persistencia(void){
         assert(banco.venda(0).valorTotal() == Dinheiro::reais(89.60));
         assert(banco.venda(0).data() == Data(2026, 10, 28) && banco.venda(0).idUsuario() == 31);
 
-        const Usuario* u = banco.buscarUsuarioPorLogin("pedro");
-        assert(u && u->id() == 31 && u->perfil() == Perfil::OperadorCaixa && u->idUnidade() == 1);
-        assert(banco.hashSenha(31) == "hash-do-pedro");
+        const Usuario* u = banco.buscarUsuario(31);
+        assert(u && u->nome() == "Pedro Alves" && u->perfil() == Perfil::OperadorCaixa);
+        assert(u->idUnidade() == 1 && banco.quantidadeUsuarios() == 1 && &banco.usuario(0) == u);
 
         // os ids continuam de onde pararam
         assert(banco.adicionarLote(1, "BP-1265", 5, Data(2026, 10, 29), Data(2026, 12, 1)).id() == 3);

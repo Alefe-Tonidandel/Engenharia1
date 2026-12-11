@@ -17,7 +17,7 @@ void BancoBody::limpar() {
     for (size_t i = 0; i < produtos_.size(); ++i) delete produtos_[i];
     for (size_t i = 0; i < lotes_.size(); ++i)    delete lotes_[i];
     for (size_t i = 0; i < vendas_.size(); ++i)   delete vendas_[i];
-    for (size_t i = 0; i < usuarios_.size(); ++i) delete usuarios_[i].usuario;
+    for (size_t i = 0; i < usuarios_.size(); ++i) delete usuarios_[i];
     produtos_.clear();
     lotes_.clear();
     vendas_.clear();
@@ -111,29 +111,23 @@ const Venda& BancoBody::venda(int i) const {
 }
 int BancoBody::proximoIdVenda() const { return proximoIdVenda_; }
 
-const Usuario& BancoBody::adicionarUsuario(const DadosUsuario& d, const std::string& hashSenha) {
-    for (size_t i = 0; i < usuarios_.size(); ++i)
-        if (usuarios_[i].usuario->id() == d.id || usuarios_[i].login == d.login)
-            throw ErroPersistencia("Usuario com o mesmo id ou login ja existe");
-    RegistroUsuario r;
-    r.usuario = new UsuarioImpl(d.id, d.nome, d.perfil, d.idUnidade);
-    r.login = d.login;
-    r.hashSenha = hashSenha;
-    usuarios_.push_back(r);
-    return *r.usuario;
+const Usuario& BancoBody::adicionarUsuario(const DadosUsuario& d) {
+    if (buscarUsuario(d.id))
+        throw ErroPersistencia("Usuario com o mesmo id ja existe");
+    UsuarioImpl* u = new UsuarioImpl(d.id, d.nome, d.perfil, d.idUnidade);
+    usuarios_.push_back(u);
+    return *u;
 }
-const Usuario* BancoBody::buscarUsuarioPorLogin(const std::string& login) const {
+const Usuario* BancoBody::buscarUsuario(int id) const {
     for (size_t i = 0; i < usuarios_.size(); ++i)
-        if (usuarios_[i].login == login) return usuarios_[i].usuario;
+        if (usuarios_[i]->id() == id) return usuarios_[i];
     return nullptr;
-}
-std::string BancoBody::hashSenha(int idUsuario) const {
-    for (size_t i = 0; i < usuarios_.size(); ++i)
-        if (usuarios_[i].usuario->id() == idUsuario) return usuarios_[i].hashSenha;
-    return std::string();
 }
 int BancoBody::quantidadeUsuarios() const {
     return static_cast<int>(usuarios_.size());
+}
+const Usuario& BancoBody::usuario(int i) const {
+    return *usuarios_[i];
 }
 
 // ---- BancoImpl (handle) ----
@@ -181,14 +175,12 @@ int BancoImpl::quantidadeVendas() const { return corpo().quantidadeVendas(); }
 const Venda& BancoImpl::venda(int i) const { return corpo().venda(i); }
 int BancoImpl::proximoIdVenda() const { return corpo().proximoIdVenda(); }
 
-const Usuario& BancoImpl::adicionarUsuario(const DadosUsuario& d, const std::string& hashSenha) {
-    return pImpl_->adicionarUsuario(d, hashSenha);
+const Usuario& BancoImpl::adicionarUsuario(const DadosUsuario& d) {
+    return pImpl_->adicionarUsuario(d);
 }
-const Usuario* BancoImpl::buscarUsuarioPorLogin(const std::string& login) const {
-    return corpo().buscarUsuarioPorLogin(login);
-}
-std::string BancoImpl::hashSenha(int idUsuario) const { return corpo().hashSenha(idUsuario); }
+const Usuario* BancoImpl::buscarUsuario(int id) const { return corpo().buscarUsuario(id); }
 int BancoImpl::quantidadeUsuarios() const { return corpo().quantidadeUsuarios(); }
+const Usuario& BancoImpl::usuario(int i) const { return corpo().usuario(i); }
 
 void BancoImpl::iniciarTransacao() {}
 void BancoImpl::confirmarTransacao() {}

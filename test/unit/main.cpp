@@ -21,7 +21,6 @@
 #include "unit_BancoSQLite.h"
 #include "unit_Catalogo.h"
 #include "unit_Regras.h"
-#include "unit_ServicoAutenticacao.h"
 #include "unit_FabricaSQLite.h"
 
 int main(int argc, char* argv[]) {
@@ -46,7 +45,6 @@ int main(int argc, char* argv[]) {
     run_unit_tests_HandleBody();
     run_unit_tests_Regras();
     run_unit_tests_Catalogo();
-    run_unit_tests_ServicoAutenticacao();
     run_unit_tests_ConexaoBanco();
     run_unit_tests_BancoSQLite();
     run_unit_tests_FabricaSQLite();

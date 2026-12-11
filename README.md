@@ -10,6 +10,7 @@ camadas: `bompreco.exe` + `logicaNegocio.dll`, `acessoDados.dll` e
 src/logicaNegocio   interfaces, entidades e serviços      -> logicaNegocio.dll
 src/acessoDados     Banco em memória e SQLite, mappers     -> acessoDados.dll
 src/apresentacao    telas Qt (ui/*.ui, Qt Designer)        -> apresentacao.dll
+                    e o controlador da sessão
 src/app             main + fábrica concreta                -> bompreco.exe
 test/unit           testes unitários
 test/funcional      testes funcionais
@@ -34,8 +35,8 @@ comandos `cmake`/`ctest` (sem o `set PATH`).
 
 O executável e as três DLLs ficam juntos em `build/bin`. Na primeira execução
 o app cria `bompreco.db` (SQLite) ao lado do executável, com os dados de
-demonstração. Usuários: `admin`/`admin`, e `rafael` (gestor), `joana`
-(repositora), `pedro` (caixa), `fernanda` (gerente), todos com senha `1234`. Para gerar a
+demonstração. Não há login: na janela, o campo "Operando como" escolhe o
+usuário (e o perfil) que está usando o sistema. Para gerar a
 documentação: `cmake --build build --target docs` (saída em `docs/html`).
 
 ## Fluxo de trabalho (GitFlow)

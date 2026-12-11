@@ -7,7 +7,6 @@
 #include <QDate>
 #include "data.h"
 #include "dinheiro.h"
-#include "servico_autenticacao_impl.h"
 
 namespace {
 /// Data de hoje (Relogio da logica) somada de n dias
@@ -16,23 +15,20 @@ Data daquiA(int dias) {
     QDate d = QDate(hoje.ano(), hoje.mes(), hoje.dia()).addDays(dias);
     return Data(d.year(), d.month(), d.day());
 }
-
-/// Guarda um usuario com o hash da senha
-void cadastrarUsuario(Banco& banco, const DadosUsuario& d, const std::string& senha) {
-    banco.adicionarUsuario(d, ServicoAutenticacaoImpl::calcularHash(d.login, senha));
-}
 }
 
 bool popularDadosIniciais(Fabrica& fabrica, Banco& banco) {
     if (banco.quantidadeUsuarios() > 0) return false;
 
-    cadastrarUsuario(banco, {1,  "Administrador",  Perfil::Administrador,    0, "admin"},    "admin");
-    cadastrarUsuario(banco, {10, "Rafael Lima",    Perfil::GestorRede,       0, "rafael"},   "1234");
-    cadastrarUsuario(banco, {21, "Joana Reis",     Perfil::RepositorEstoque, 1, "joana"},    "1234");
-    cadastrarUsuario(banco, {31, "Pedro Alves",    Perfil::OperadorCaixa,    1, "pedro"},    "1234");
-    cadastrarUsuario(banco, {41, "Fernanda Alves", Perfil::GerenteUnidade,   1, "fernanda"}, "1234");
+    DadosUsuario usuarios[] = {
+        {1,  "Administrador",  Perfil::Administrador,    0},
+        {10, "Rafael Lima",    Perfil::GestorRede,       0},
+        {21, "Joana Reis",     Perfil::RepositorEstoque, 1},
+        {31, "Pedro Alves",    Perfil::OperadorCaixa,    1},
+        {41, "Fernanda Alves", Perfil::GerenteUnidade,   1}};
+    for (const DadosUsuario& u : usuarios) banco.adicionarUsuario(u);
 
-    std::unique_ptr<Sessao> gestor(fabrica.criarSessao(*banco.buscarUsuarioPorLogin("rafael")));
+    std::unique_ptr<Sessao> gestor(fabrica.criarSessao(*banco.buscarUsuario(10)));
     std::unique_ptr<ServicoCadastros> cadastros(fabrica.criarServicoCadastros(*gestor, banco));
     DadosProduto produtos[] = {
         {"BP-1265", "Tomate italiano (kg)", "Hortifruti",       Dinheiro::reais(8.40),  20},
@@ -44,7 +40,7 @@ bool popularDadosIniciais(Fabrica& fabrica, Banco& banco) {
     cadastros->definirPrecoPadrao("BP-0501", Dinheiro::reais(26.90));
     cadastros->definirPrecoPadrao("BP-0720", Dinheiro::reais(4.49));   // BP-0999 fica sem preco
 
-    std::unique_ptr<Sessao> repo(fabrica.criarSessao(*banco.buscarUsuarioPorLogin("joana")));
+    std::unique_ptr<Sessao> repo(fabrica.criarSessao(*banco.buscarUsuario(21)));
     std::unique_ptr<ServicoEstoque> estoque(fabrica.criarServicoEstoque(*repo, banco));
     estoque->registrarEntrada("BP-1265", 30, daquiA(4));
     estoque->registrarEntrada("BP-1265", 50, daquiA(10));

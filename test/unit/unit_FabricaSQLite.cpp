@@ -52,11 +52,8 @@ void unit_FabricaSQLite_dadosIniciais(void){
     assert(banco->quantidadeUsuarios() == 5 && banco->quantidadeProdutos() == 4);
     assert(banco->quantidadeLotes() == 4);
     assert(!banco->buscarProduto("BP-0999")->temPreco());
-
-    std::unique_ptr<ServicoAutenticacao> auth(f.criarServicoAutenticacao(*banco));
-    assert(auth->entrar("fernanda", "1234").ok());
-    assert(auth->entrar("admin", "admin").ok());
-    assert(auth->entrar("admin", "1234").erro == Erro::CredenciaisInvalidas);
+    const Usuario* gerente = banco->buscarUsuario(41);
+    assert(gerente && gerente->perfil() == Perfil::GerenteUnidade && gerente->idUnidade() == 1);
 }
 
 void run_unit_tests_FabricaSQLite(void){

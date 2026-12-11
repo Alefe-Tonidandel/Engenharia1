@@ -218,13 +218,9 @@ void sqliteFuncionalTest() {
     std::unique_ptr<Banco> banco(fabrica.criarBanco());
     assert(popularDadosIniciais(fabrica, *banco));
 
-    // login e servicos criados pela fabrica, como na aplicacao
-    std::unique_ptr<ServicoAutenticacao> auth(fabrica.criarServicoAutenticacao(*banco));
-    Resultado<std::shared_ptr<Sessao> > gerente = auth->entrar("fernanda", "1234");
-    assert(gerente.ok());
-    assert(auth->entrar("fernanda", "errada").erro == Erro::CredenciaisInvalidas);
-
-    std::unique_ptr<ServicoEstoque> estoque(fabrica.criarServicoEstoque(*gerente.valor, *banco));
+    // sessao e servicos criados pela fabrica, como na aplicacao
+    std::unique_ptr<Sessao> gerente(fabrica.criarSessao(*banco->buscarUsuario(41)));
+    std::unique_ptr<ServicoEstoque> estoque(fabrica.criarServicoEstoque(*gerente, *banco));
     Resultado<const Venda*> v = estoque->registrarVenda("BP-1265", 35);   // 30 do 1o lote + 5 do 2o
     assert(v.ok() && v.valor->valorTotal() == Dinheiro::reais(392.00));
     assert(estoque->registrarVenda("BP-0999", 1).erro == Erro::ProdutoSemPreco);

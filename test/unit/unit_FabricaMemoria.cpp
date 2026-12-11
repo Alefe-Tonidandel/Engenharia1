@@ -10,7 +10,6 @@
 #include "sessao_impl.h"
 #include "servico_cadastros_impl.h"
 #include "servico_estoque_impl.h"
-#include "servico_autenticacao_impl.h"
 
 void unit_FabricaMemoria_construtor(void){
     FabricaMemoria f;
@@ -108,15 +107,6 @@ void unit_FabricaMemoria_criarServicoEstoque(void){
     delete e; delete repo; delete joana; delete banco;
 }
 
-void unit_FabricaMemoria_criarServicoAutenticacao(void){
-    FabricaMemoria f;
-    Banco* banco = f.criarBanco();
-    ServicoAutenticacao* a = f.criarServicoAutenticacao(*banco);
-    assert(dynamic_cast<ServicoAutenticacaoImpl*>(a) != nullptr);
-    assert(a->entrar("ninguem", "x").erro == Erro::CredenciaisInvalidas);   // banco vazio
-    delete a; delete banco;
-}
-
 void run_unit_tests_FabricaMemoria(void){
     unit_FabricaMemoria_construtor();
     unit_FabricaMemoria_copyConstrutor();
@@ -127,5 +117,4 @@ void run_unit_tests_FabricaMemoria(void){
     unit_FabricaMemoria_criarSessao();
     unit_FabricaMemoria_criarServicoCadastros();
     unit_FabricaMemoria_criarServicoEstoque();
-    unit_FabricaMemoria_criarServicoAutenticacao();
 }

@@ -26,11 +26,10 @@ void BancoSQLiteBody::carregar() {
     for (size_t i = 0; i < ls.size(); ++i) novo.carregarLote(ls[i]);
     std::vector<VendaImpl> vs = vendas_.carregarTodos();
     for (size_t i = 0; i < vs.size(); ++i) novo.carregarVenda(vs[i]);
-    std::vector<MapperUsuario::Registro> us = usuarios_.carregarTodos();
+    std::vector<UsuarioImpl> us = usuarios_.carregarTodos();
     for (size_t i = 0; i < us.size(); ++i) {
-        const Usuario& u = us[i].usuario;
-        DadosUsuario d = {u.id(), u.nome(), u.perfil(), u.idUnidade(), us[i].login};
-        novo.adicionarUsuario(d, us[i].hashSenha);
+        DadosUsuario d = {us[i].id(), us[i].nome(), us[i].perfil(), us[i].idUnidade()};
+        novo.adicionarUsuario(d);
     }
     cache_ = novo;   // so troca o identity map se tudo foi lido
 }
@@ -75,16 +74,13 @@ const Venda& BancoSQLiteBody::adicionarVenda(int idUnidade, const std::string& c
 int BancoSQLiteBody::quantidadeVendas() const { return cache_.quantidadeVendas(); }
 const Venda& BancoSQLiteBody::venda(int i) const { return cache_.venda(i); }
 
-const Usuario& BancoSQLiteBody::adicionarUsuario(const DadosUsuario& d,
-                                                 const std::string& hashSenha) {
-    usuarios_.inserir(d, hashSenha);
-    return cache_.adicionarUsuario(d, hashSenha);
+const Usuario& BancoSQLiteBody::adicionarUsuario(const DadosUsuario& d) {
+    usuarios_.inserir(d);
+    return cache_.adicionarUsuario(d);
 }
-const Usuario* BancoSQLiteBody::buscarUsuarioPorLogin(const std::string& login) const {
-    return cache_.buscarUsuarioPorLogin(login);
-}
-std::string BancoSQLiteBody::hashSenha(int idUsuario) const { return cache_.hashSenha(idUsuario); }
+const Usuario* BancoSQLiteBody::buscarUsuario(int id) const { return cache_.buscarUsuario(id); }
 int BancoSQLiteBody::quantidadeUsuarios() const { return cache_.quantidadeUsuarios(); }
+const Usuario& BancoSQLiteBody::usuario(int i) const { return cache_.usuario(i); }
 
 void BancoSQLiteBody::iniciarTransacao() {
     if (!ConexaoBanco::instancia().banco().transaction())
@@ -144,14 +140,12 @@ const Venda& BancoSQLite::adicionarVenda(int idUnidade, const std::string& codig
 int BancoSQLite::quantidadeVendas() const { return corpo().quantidadeVendas(); }
 const Venda& BancoSQLite::venda(int i) const { return corpo().venda(i); }
 
-const Usuario& BancoSQLite::adicionarUsuario(const DadosUsuario& d, const std::string& hashSenha) {
-    return pImpl_->adicionarUsuario(d, hashSenha);
+const Usuario& BancoSQLite::adicionarUsuario(const DadosUsuario& d) {
+    return pImpl_->adicionarUsuario(d);
 }
-const Usuario* BancoSQLite::buscarUsuarioPorLogin(const std::string& login) const {
-    return corpo().buscarUsuarioPorLogin(login);
-}
-std::string BancoSQLite::hashSenha(int idUsuario) const { return corpo().hashSenha(idUsuario); }
+const Usuario* BancoSQLite::buscarUsuario(int id) const { return corpo().buscarUsuario(id); }
 int BancoSQLite::quantidadeUsuarios() const { return corpo().quantidadeUsuarios(); }
+const Usuario& BancoSQLite::usuario(int i) const { return corpo().usuario(i); }
 
 void BancoSQLite::iniciarTransacao() { pImpl_->iniciarTransacao(); }
 void BancoSQLite::confirmarTransacao() { pImpl_->confirmarTransacao(); }

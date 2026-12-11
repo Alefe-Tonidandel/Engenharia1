@@ -16,7 +16,6 @@ struct DadosUsuario {
     std::string nome;      ///< nome completo
     Perfil      perfil;    ///< funcao na rede
     int         idUnidade; ///< unidade (0 = gestor da rede / administrador)
-    std::string login;     ///< login usado para entrar no sistema
 };
 
 /**

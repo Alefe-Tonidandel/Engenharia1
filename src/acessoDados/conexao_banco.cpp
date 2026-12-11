@@ -26,9 +26,7 @@ const char* const ESQUEMA[] = {
     "  id         INTEGER PRIMARY KEY,"
     "  nome       TEXT NOT NULL,"
     "  perfil     INTEGER NOT NULL,"
-    "  id_unidade INTEGER NOT NULL,"
-    "  login      TEXT NOT NULL UNIQUE,"
-    "  hash_senha TEXT NOT NULL)",
+    "  id_unidade INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS lotes ("
     "  id                 INTEGER PRIMARY KEY,"
     "  id_unidade         INTEGER NOT NULL,"

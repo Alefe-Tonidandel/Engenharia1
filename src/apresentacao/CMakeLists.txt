@@ -1,8 +1,24 @@
-# DLL da camada de apresentacao: telas Qt (Qt Designer) e seus controladores.
-# So conhece as interfaces da logica; nunca a camada de acesso a dados.
+# DLL da camada de apresentacao: telas Qt (Qt Designer, pasta ui) e o
+# controlador da sessao. So conhece as interfaces da logica; nunca a camada de
+# acesso a dados.
 add_library(apresentacao SHARED
+    formatacao.cpp
+    controlador_sessao.cpp
+    tela_cadastro_produto.cpp
+    tela_entrada_estoque.cpp
+    tela_caixa.cpp
+    tela_consulta_estoque.cpp
     janela_principal.cpp
+    controlador_sessao.h
+    tela_cadastro_produto.h
+    tela_entrada_estoque.h
+    tela_caixa.h
+    tela_consulta_estoque.h
     janela_principal.h
+    ui/tela_cadastro_produto.ui
+    ui/tela_entrada_estoque.ui
+    ui/tela_caixa.ui
+    ui/tela_consulta_estoque.ui
     ui/janela_principal.ui
 )
 set_target_properties(apresentacao PROPERTIES

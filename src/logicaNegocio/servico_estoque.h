@@ -56,6 +56,15 @@ public:
      * @return a raiz da arvore, ou o erro
      */
     virtual Resultado<std::shared_ptr<const ComponenteCatalogo> > consultarCatalogo(const FiltroEstoque& filtro) = 0;
+
+    /// true se o usuario da sessao pode registrar entrada de lotes
+    virtual bool podeRegistrarEntrada() const = 0;
+    /// true se o usuario da sessao pode registrar vendas
+    virtual bool podeRegistrarVenda() const = 0;
+    /// true se o usuario da sessao pode consultar o estoque (de alguma unidade)
+    virtual bool podeConsultarEstoque() const = 0;
+    /// true se o usuario da sessao precisa informar a unidade na consulta
+    virtual bool consultaExigeUnidade() const = 0;
 };
 
 #endif

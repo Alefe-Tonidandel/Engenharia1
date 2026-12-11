@@ -12,7 +12,6 @@
 #include "usuario.h"
 #include "servico_cadastros.h"
 #include "servico_estoque.h"
-#include "servico_autenticacao.h"
 
 /**
  * @brief Fabrica abstrata (padrao Abstract Factory)
@@ -37,8 +36,6 @@ public:
     virtual ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco) = 0;
     /// Cria o servico de estoque ligado a sessao e ao banco recebidos
     virtual ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco) = 0;
-    /// Cria o servico de autenticacao ligado ao banco recebido
-    virtual ServicoAutenticacao* criarServicoAutenticacao(Banco& banco) = 0;
 };
 
 #endif

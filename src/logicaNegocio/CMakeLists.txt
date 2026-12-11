@@ -13,7 +13,6 @@ add_library(logicaNegocio SHARED
     regras_estoque.cpp
     erro_persistencia.cpp
     catalogo_impl.cpp
-    servico_autenticacao_impl.cpp
     servico_cadastros_impl.cpp
     servico_estoque_impl.cpp
 )

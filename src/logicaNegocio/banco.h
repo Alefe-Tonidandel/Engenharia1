@@ -92,20 +92,18 @@ public:
 
     // ---------------- usuarios ----------------
     /**
-     * @brief Guarda um usuario com o hash da senha
-     * @param dados     id, nome, perfil, unidade e login
-     * @param hashSenha hash calculado pela logica (ServicoAutenticacaoImpl)
+     * @brief Guarda um usuario
+     * @param dados id, nome, perfil e unidade
      * @return o usuario guardado
-     * @throw ErroPersistencia se o id ou o login ja existirem
+     * @throw ErroPersistencia se o id ja existir
      */
-    virtual const Usuario& adicionarUsuario(const DadosUsuario& dados,
-                                            const std::string& hashSenha) = 0;
-    /// Busca um usuario pelo login (nullptr se nao existir)
-    virtual const Usuario* buscarUsuarioPorLogin(const std::string& login) const = 0;
-    /// Hash da senha do usuario (vazio se o id nao existir)
-    virtual std::string hashSenha(int idUsuario) const = 0;
+    virtual const Usuario& adicionarUsuario(const DadosUsuario& dados) = 0;
+    /// Busca um usuario pelo id (nullptr se nao existir)
+    virtual const Usuario* buscarUsuario(int id) const = 0;
     /// Numero de usuarios cadastrados
     virtual int quantidadeUsuarios() const = 0;
+    /// i-esimo usuario, em ordem de cadastro (0 <= i < quantidadeUsuarios())
+    virtual const Usuario& usuario(int i) const = 0;
 
     // ---------------- transacao ----------------
     /// Inicia uma transacao: as gravacoes seguintes so valem apos confirmar

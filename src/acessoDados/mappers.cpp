@@ -109,29 +109,24 @@ void MapperVenda::inserir(const Venda& v) const {
 }
 
 // ---------------- MapperUsuario ----------------
-std::vector<MapperUsuario::Registro> MapperUsuario::carregarTodos() const {
+std::vector<UsuarioImpl> MapperUsuario::carregarTodos() const {
     QSqlQuery q = sql::preparar(
-        "SELECT id, nome, perfil, id_unidade, login, hash_senha FROM usuarios ORDER BY id");
+        "SELECT id, nome, perfil, id_unidade FROM usuarios ORDER BY id");
     sql::executar(q, "Erro ao ler usuarios");
-    std::vector<Registro> usuarios;
-    while (q.next()) {
-        Registro r = {UsuarioImpl(q.value(0).toInt(), sql::lerTexto(q.value(1)),
-                                  static_cast<Perfil>(q.value(2).toInt()), q.value(3).toInt()),
-                      sql::lerTexto(q.value(4)), sql::lerTexto(q.value(5))};
-        usuarios.push_back(r);
-    }
+    std::vector<UsuarioImpl> usuarios;
+    while (q.next())
+        usuarios.push_back(UsuarioImpl(q.value(0).toInt(), sql::lerTexto(q.value(1)),
+                                       static_cast<Perfil>(q.value(2).toInt()),
+                                       q.value(3).toInt()));
     return usuarios;
 }
 
-void MapperUsuario::inserir(const DadosUsuario& d, const std::string& hashSenha) const {
+void MapperUsuario::inserir(const DadosUsuario& d) const {
     QSqlQuery q = sql::preparar(
-        "INSERT INTO usuarios (id, nome, perfil, id_unidade, login, hash_senha) "
-        "VALUES (?, ?, ?, ?, ?, ?)");
+        "INSERT INTO usuarios (id, nome, perfil, id_unidade) VALUES (?, ?, ?, ?)");
     q.addBindValue(d.id);
     q.addBindValue(sql::texto(d.nome));
     q.addBindValue(static_cast<int>(d.perfil));
     q.addBindValue(d.idUnidade);
-    q.addBindValue(sql::texto(d.login));
-    q.addBindValue(sql::texto(hashSenha));
     sql::executar(q, "Erro ao gravar usuario");
 }

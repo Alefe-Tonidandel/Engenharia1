@@ -21,7 +21,7 @@
  *
  *          Esquema relacional:
  *          - produtos(codigo PK, nome, categoria, custo_centavos, preco_centavos, estoque_minimo)
- *          - usuarios(id PK, nome, perfil, id_unidade, login UNIQUE, hash_senha)
+ *          - usuarios(id PK, nome, perfil, id_unidade)
  *          - lotes(id PK, id_unidade, codigo_produto FK produtos, quantidade_inicial, saldo, data_entrada, validade)
  *          - vendas(id PK, id_unidade, codigo_produto FK produtos, quantidade, valor_total_centavos, data, id_usuario)
  *
