@@ -7,6 +7,11 @@
  *          os mesmos simbolos como importados (dllimport). Fora do Windows a
  *          macro so garante visibilidade padrao.
  */
+/**
+ * @def LOGICA_API
+ * @brief Marca um simbolo publico de logicaNegocio.dll (dllexport ao compilar a
+ *        biblioteca, dllimport para quem a usa)
+ */
 #ifndef LOGICA_GLOBAL_H
 #define LOGICA_GLOBAL_H
 

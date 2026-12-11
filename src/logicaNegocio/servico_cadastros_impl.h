@@ -24,17 +24,23 @@ template <class Regras>
 class ServicoCadastrosBody : public Body {
 public:
     ServicoCadastrosBody();                                 ///< sem sessao: tudo e negado
-    ServicoCadastrosBody(const Sessao& sessao, Banco& banco); ///< recebe as dependencias
+    /**
+     * @brief Recebe as dependencias (injecao pelo construtor)
+     * @param sessao sessao do usuario (nao e copiada: deve durar mais que o servico)
+     * @param banco  repositorio usado nas operacoes
+     */
+    ServicoCadastrosBody(const Sessao& sessao, Banco& banco);
     ~ServicoCadastrosBody();                                ///< destrutor
 
-    /// @see ServicoCadastros::cadastrarProduto
+    /// @copydoc ServicoCadastros::cadastrarProduto
     Resultado<const Produto*> cadastrarProduto(const DadosProduto& dados);
-    /// @see ServicoCadastros::definirPrecoPadrao
+    /// @copydoc ServicoCadastros::definirPrecoPadrao
     Resultado<const Produto*> definirPrecoPadrao(const std::string& codigo,
                                                  const Dinheiro& preco);
-    bool podeGerirCatalogo() const; ///< sessao valida e perfil aceito pelas Regras
+    /// @return true se ha sessao e o perfil e aceito por Regras::podeGerirCatalogo
+    bool podeGerirCatalogo() const;
 private:
-    const Sessao* sessao_; ///< usuario logado
+    const Sessao* sessao_; ///< sessao do usuario (nao-proprietario)
     Banco*        banco_;  ///< repositorio
 };
 
@@ -48,9 +54,23 @@ class ServicoCadastrosGenerico : public ServicoCadastros,
                                  public Handle<ServicoCadastrosBody<Regras> > {
 public:
     ServicoCadastrosGenerico();                                       ///< sem sessao
-    ServicoCadastrosGenerico(const Sessao& sessao, Banco& banco);     ///< injecao das dependencias
-    ServicoCadastrosGenerico(const ServicoCadastrosGenerico& o);      ///< compartilha o corpo
-    ServicoCadastrosGenerico& operator=(const ServicoCadastrosGenerico& o); ///< compartilha o corpo
+    /**
+     * @brief Recebe as dependencias (injecao pelo construtor)
+     * @param sessao sessao do usuario (nao e copiada: deve durar mais que o servico)
+     * @param banco  repositorio usado nas operacoes
+     */
+    ServicoCadastrosGenerico(const Sessao& sessao, Banco& banco);
+    /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o servico copiado
+     */
+    ServicoCadastrosGenerico(const ServicoCadastrosGenerico& o);
+    /**
+     * @brief Atribuicao (compartilha o corpo)
+     * @param o servico atribuido
+     * @return este servico
+     */
+    ServicoCadastrosGenerico& operator=(const ServicoCadastrosGenerico& o);
     ~ServicoCadastrosGenerico();                                      ///< destrutor
 
     Resultado<const Produto*> cadastrarProduto(const DadosProduto& dados) override;
@@ -168,10 +188,12 @@ bool ServicoCadastrosGenerico<Regras>::podeGerirCatalogo() const {
     return this->pImpl_->podeGerirCatalogo();
 }
 
+/// @cond INTERNO
 // As regras padrao sao instanciadas uma unica vez, dentro da DLL
 // (servico_cadastros_impl.cpp); os outros componentes importam de la.
 extern template class LOGICA_API ServicoCadastrosBody<RegrasPadrao>;
 extern template class LOGICA_API ServicoCadastrosGenerico<RegrasPadrao>;
+/// @endcond
 
 /// Servico de cadastros com as regras padrao da rede
 typedef ServicoCadastrosGenerico<RegrasPadrao> ServicoCadastrosImpl;

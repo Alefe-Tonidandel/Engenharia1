@@ -41,6 +41,16 @@ demonstração. Não há login: na janela, o campo "Operando como" escolhe o
 usuário (e o perfil) que está usando o sistema. Para gerar a
 documentação: `cmake --build build --target docs` (saída em `docs/html`).
 
+## Testes e documentação
+
+`ctest --test-dir build --output-on-failure` roda as quatro suítes:
+unitários, funcionais, BDD (cenários de `test/bdd/features`) e GUI (QTest,
+sem monitor). Para ver os cenários BDD um a um: `build/bin/bdd_testes -v1`.
+
+A documentação Doxygen cobre todo o código de `src/` com `EXTRACT_ALL = NO`:
+cada classe, método e parâmetro público está documentado, e o CI reprova
+o push se o Doxygen emitir qualquer aviso.
+
 ## Fluxo de trabalho (GitFlow)
 
 `feature/*` saem de `develop` e voltam por PR; cada entrega passa por

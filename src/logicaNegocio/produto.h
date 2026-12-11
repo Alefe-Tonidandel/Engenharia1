@@ -10,34 +10,44 @@
 
 /**
  * @brief Dados para cadastrar um produto
- * 
  */
 struct DadosProduto {
-    std::string codigo, nome, categoria;
-    Dinheiro    custo;
-    int         estoqueMinimo;
+    std::string codigo;        ///< codigo unico na rede (ex.: BP-1265)
+    std::string nome;          ///< nome mostrado nas telas
+    std::string categoria;     ///< categoria; "/" separa subcategorias (ex.: Mercearia/Graos)
+    Dinheiro    custo;         ///< custo de compra
+    int         estoqueMinimo; ///< quantidade abaixo da qual o produto e sinalizado
 };
 
 /**
  * @brief Produto do catalogo da rede
- * @details Cadastrado sem preco,o preco é definido dps e nao pode ficar abaixo do custo.
- *  A implementacao fica em produtoImpl
- *
+ * @details Cadastrado sem preco; o preco padrao e definido depois e nao pode
+ *          ficar abaixo do custo. A implementacao fica em ProdutoImpl.
  */
 class Produto {
-    public:
-        virtual ~Produto(){} ///<Destrutor virtual
+public:
+    virtual ~Produto() {} ///< destrutor virtual
 
-        virtual const std::string& codigo() const = 0; ///<Identificacao do produto
-        virtual const std::string& nome() const = 0; ///<nome do produto
-        virtual const std::string& categoria() const = 0; ///<categoria do produto
-        virtual const Dinheiro& custo() const = 0; ///<custo de compra
-        virtual const Dinheiro& preco() const = 0; ///<preco de venda 
-        virtual int estoqueMinimo() const = 0; ///<qtd minima em estoque 
+    /// @return codigo unico do produto
+    virtual const std::string& codigo() const = 0;
+    /// @return nome do produto
+    virtual const std::string& nome() const = 0;
+    /// @return categoria, com subcategorias separadas por "/"
+    virtual const std::string& categoria() const = 0;
+    /// @return custo de compra
+    virtual const Dinheiro& custo() const = 0;
+    /// @return preco padrao de venda (so tem sentido se temPreco())
+    virtual const Dinheiro& preco() const = 0;
+    /// @return estoque minimo desejado por unidade
+    virtual int estoqueMinimo() const = 0;
 
-
-        virtual bool temPreco() const = 0; ///<True se o preco padrao ja foi definido
-        virtual void setPreco(const Dinheiro& preco) = 0; ///<define o preco de venda do produto
+    /// @return true se o preco padrao ja foi definido
+    virtual bool temPreco() const = 0;
+    /**
+     * @brief Define o preco padrao de venda
+     * @param preco novo preco (a validacao contra o custo fica no ServicoCadastros)
+     */
+    virtual void setPreco(const Dinheiro& preco) = 0;
 };
 
 #endif

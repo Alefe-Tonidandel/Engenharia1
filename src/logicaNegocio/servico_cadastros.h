@@ -30,7 +30,7 @@ public:
      * @return o produto alterado, ou o erro
      */
     virtual Resultado<const Produto*> definirPrecoPadrao(const std::string& codigo, const Dinheiro& preco) = 0;
-    /// true se o usuario da sessao pode usar as operacoes deste servico
+    /// @return true se o usuario da sessao pode usar as operacoes deste servico
     virtual bool podeGerirCatalogo() const = 0;
 };
 

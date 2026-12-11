@@ -29,7 +29,7 @@
  */
 class DADOS_API ConexaoBanco {
 public:
-    /// A instancia unica (criada na primeira chamada)
+    /// @return a instancia unica (criada na primeira chamada)
     static ConexaoBanco& instancia();
 
     ConexaoBanco(const ConexaoBanco&) = delete;            ///< Singleton: sem copia
@@ -44,12 +44,13 @@ public:
     void abrir(const std::string& caminho);
     /// Fecha a conexao (nao faz nada se ja estiver fechada)
     void fechar();
-    /// true se ha uma conexao aberta
+    /// @return true se ha uma conexao aberta
     bool aberta() const;
-    /// Caminho passado para abrir()
+    /// @return caminho passado para abrir()
     const std::string& caminho() const;
     /**
      * @brief Conexao do Qt, usada pelos mappers
+     * @return a conexao aberta
      * @throw ErroPersistencia se a conexao estiver fechada
      */
     QSqlDatabase banco() const;

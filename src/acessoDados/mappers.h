@@ -25,11 +25,17 @@
  */
 class DADOS_API MapperProduto {
 public:
-    /// Todos os produtos, na ordem em que foram cadastrados
+    /// @return todos os produtos, na ordem em que foram cadastrados
     std::vector<ProdutoImpl> carregarTodos() const;
-    /// INSERT de um produto novo (preco 0 = sem preco)
+    /**
+     * @brief INSERT de um produto novo (preco 0 = sem preco)
+     * @param p produto a gravar
+     */
     void inserir(const Produto& p) const;
-    /// UPDATE do preco do produto
+    /**
+     * @brief UPDATE do preco do produto
+     * @param p produto alterado
+     */
     void atualizar(const Produto& p) const;
 };
 
@@ -38,11 +44,17 @@ public:
  */
 class DADOS_API MapperLote {
 public:
-    /// Todos os lotes, em ordem de id
+    /// @return todos os lotes, em ordem de id
     std::vector<LoteEstoqueImpl> carregarTodos() const;
-    /// INSERT de um lote novo, com o id escolhido pelo Banco
+    /**
+     * @brief INSERT de um lote novo, com o id escolhido pelo Banco
+     * @param l lote a gravar
+     */
     void inserir(const LoteEstoque& l) const;
-    /// UPDATE do saldo do lote
+    /**
+     * @brief UPDATE do saldo do lote
+     * @param l lote alterado
+     */
     void atualizar(const LoteEstoque& l) const;
 };
 
@@ -51,9 +63,12 @@ public:
  */
 class DADOS_API MapperVenda {
 public:
-    /// Todas as vendas, em ordem de id
+    /// @return todas as vendas, em ordem de id
     std::vector<VendaImpl> carregarTodos() const;
-    /// INSERT de uma venda nova, com o id escolhido pelo Banco
+    /**
+     * @brief INSERT de uma venda nova, com o id escolhido pelo Banco
+     * @param v venda a gravar
+     */
     void inserir(const Venda& v) const;
 };
 
@@ -62,9 +77,12 @@ public:
  */
 class DADOS_API MapperUsuario {
 public:
-    /// Todos os usuarios, em ordem de id
+    /// @return todos os usuarios, em ordem de id
     std::vector<UsuarioImpl> carregarTodos() const;
-    /// INSERT de um usuario
+    /**
+     * @brief INSERT de um usuario
+     * @param dados id, nome, perfil e unidade
+     */
     void inserir(const DadosUsuario& dados) const;
 };
 

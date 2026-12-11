@@ -1,3 +1,7 @@
+/**
+ * @file venda_impl.cpp
+ * @brief Implementacao de VendaImpl e VendaBody
+ */
 #include "venda_impl.h"
 
 // ---- VendaBody ----

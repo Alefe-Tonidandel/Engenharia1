@@ -29,35 +29,57 @@ public:
     BancoSQLiteBody();
     ~BancoSQLiteBody(); ///< destrutor (desfaz uma transacao deixada aberta)
 
+    /// @copydoc Banco::buscarProduto(const std::string&)
     Produto* buscarProduto(const std::string& codigo);
+    /// @copydoc Banco::buscarProduto(const std::string&) const
     const Produto* buscarProduto(const std::string& codigo) const;
+    /// @copydoc Banco::adicionarProduto
     const Produto& adicionarProduto(const DadosProduto& dados);
+    /// @copydoc Banco::atualizarProduto
     void atualizarProduto(const Produto& p);
+    /// @copydoc Banco::quantidadeProdutos
     int quantidadeProdutos() const;
+    /// @copydoc Banco::produto
     const Produto& produto(int i) const;
 
+    /// @copydoc Banco::adicionarLote
     const LoteEstoque& adicionarLote(int idUnidade, const std::string& codigoProduto,
                                      int quantidade, const Data& dataEntrada,
                                      const Data& validade);
+    /// @copydoc Banco::atualizarLote
     void atualizarLote(const LoteEstoque& l);
+    /// @copydoc Banco::quantidadeLotes
     int quantidadeLotes() const;
+    /// @copydoc Banco::lote(int)
     LoteEstoque& lote(int i);
+    /// @copydoc Banco::lote(int) const
     const LoteEstoque& lote(int i) const;
+    /// @copydoc Banco::buscarLote
     const LoteEstoque* buscarLote(int id) const;
 
+    /// @copydoc Banco::adicionarVenda
     const Venda& adicionarVenda(int idUnidade, const std::string& codigoProduto,
                                 int quantidade, const Dinheiro& valorTotal,
                                 const Data& data, int idUsuario);
+    /// @copydoc Banco::quantidadeVendas
     int quantidadeVendas() const;
+    /// @copydoc Banco::venda
     const Venda& venda(int i) const;
 
+    /// @copydoc Banco::adicionarUsuario
     const Usuario& adicionarUsuario(const DadosUsuario& dados);
+    /// @copydoc Banco::buscarUsuario
     const Usuario* buscarUsuario(int id) const;
+    /// @copydoc Banco::quantidadeUsuarios
     int quantidadeUsuarios() const;
+    /// @copydoc Banco::usuario
     const Usuario& usuario(int i) const;
 
+    /// @copydoc Banco::iniciarTransacao
     void iniciarTransacao();
+    /// @copydoc Banco::confirmarTransacao
     void confirmarTransacao();
+    /// @copydoc Banco::desfazerTransacao
     void desfazerTransacao();
 
 private:
@@ -80,8 +102,17 @@ private:
 class DADOS_API BancoSQLite : public Banco, public Handle<BancoSQLiteBody> {
 public:
     BancoSQLite();                                  ///< carrega o banco aberto
-    BancoSQLite(const BancoSQLite& o);              ///< compartilha o corpo
-    BancoSQLite& operator=(const BancoSQLite& o);   ///< compartilha o corpo
+    /**
+     * @brief Construtor de copia (compartilha o corpo: o mesmo banco)
+     * @param o banco copiado
+     */
+    BancoSQLite(const BancoSQLite& o);
+    /**
+     * @brief Atribuicao (compartilha o corpo)
+     * @param o banco atribuido
+     * @return este banco
+     */
+    BancoSQLite& operator=(const BancoSQLite& o);
     ~BancoSQLite();                                 ///< destrutor
 
     Produto* buscarProduto(const std::string& codigo) override;
@@ -116,7 +147,8 @@ public:
     void desfazerTransacao() override;
 
 private:
-    const BancoSQLiteBody& corpo() const { return *pImpl_; } ///< acesso const ao corpo
+    /// @return o corpo, so leitura
+    const BancoSQLiteBody& corpo() const { return *pImpl_; }
 };
 
 #endif

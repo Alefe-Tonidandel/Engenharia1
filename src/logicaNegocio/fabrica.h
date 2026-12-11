@@ -26,15 +26,39 @@
 class Fabrica {
 public:
     virtual ~Fabrica() {} ///< destrutor virtual
-    /// Cria o repositorio da familia (memoria ou SQLite)
+    /**
+     * @brief Cria o repositorio da familia (Factory Method)
+     * @return banco em memoria ou SQLite, conforme a familia
+     */
     virtual Banco* criarBanco() = 0;
-    /// Cria um usuario (objeto em memoria; para guardar use Banco::adicionarUsuario)
+    /**
+     * @brief Cria um usuario (objeto em memoria; para guardar use Banco::adicionarUsuario)
+     * @param id        id do usuario
+     * @param nome      nome completo
+     * @param perfil    funcao na rede
+     * @param idUnidade unidade (0 = sem unidade)
+     * @return o usuario criado
+     */
     virtual Usuario* criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade) = 0;
-    /// Cria a sessao de um usuario
+    /**
+     * @brief Cria a sessao de um usuario
+     * @param u usuario que vai operar o sistema (deve durar mais que a sessao)
+     * @return a sessao criada
+     */
     virtual Sessao* criarSessao(const Usuario& u) = 0;
-    /// Cria o servico de cadastros ligado a sessao e ao banco recebidos
+    /**
+     * @brief Cria o servico de cadastros (injeta a sessao e o banco)
+     * @param sessao sessao do usuario
+     * @param banco  repositorio usado pelo servico
+     * @return o servico criado
+     */
     virtual ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco) = 0;
-    /// Cria o servico de estoque ligado a sessao e ao banco recebidos
+    /**
+     * @brief Cria o servico de estoque (injeta a sessao e o banco)
+     * @param sessao sessao do usuario
+     * @param banco  repositorio usado pelo servico
+     * @return o servico criado
+     */
     virtual ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco) = 0;
 };
 

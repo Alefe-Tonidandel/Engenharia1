@@ -14,20 +14,46 @@
 #include "dinheiro.h"
 
 namespace sql {
-/// Data -> "aaaa-mm-dd"
+/**
+ * @brief Data para texto ISO
+ * @param d data
+ * @return texto "aaaa-mm-dd"
+ */
 QString textoData(const Data& d);
-/// "aaaa-mm-dd" -> Data
+/**
+ * @brief Texto ISO para Data
+ * @param v coluna com "aaaa-mm-dd"
+ * @return a data
+ */
 Data lerData(const QVariant& v);
-/// std::string -> QString (UTF-8)
+/**
+ * @brief std::string para QString (UTF-8)
+ * @param s texto
+ * @return o mesmo texto em QString
+ */
 QString texto(const std::string& s);
-/// QVariant de texto -> std::string (UTF-8)
+/**
+ * @brief Coluna de texto para std::string (UTF-8)
+ * @param v coluna
+ * @return o texto
+ */
 std::string lerTexto(const QVariant& v);
-/// Dinheiro -> centavos
+/**
+ * @brief Dinheiro para a coluna inteira
+ * @param d valor
+ * @return valor em centavos
+ */
 qlonglong centavos(const Dinheiro& d);
-/// centavos -> Dinheiro
+/**
+ * @brief Coluna inteira para Dinheiro
+ * @param v coluna com centavos
+ * @return o valor
+ */
 Dinheiro lerDinheiro(const QVariant& v);
 /**
  * @brief Prepara uma consulta na conexao do Singleton
+ * @param comando SQL com marcadores (?)
+ * @return a consulta preparada
  * @throw ErroPersistencia se o SQL nao compilar
  */
 QSqlQuery preparar(const char* comando);

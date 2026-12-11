@@ -1,3 +1,7 @@
+/**
+ * @file item_estoque.cpp
+ * @brief Implementacao de ItemEstoque e ItemEstoqueBody
+ */
 #include "item_estoque.h"
 
 // ---- ItemEstoqueBody ----

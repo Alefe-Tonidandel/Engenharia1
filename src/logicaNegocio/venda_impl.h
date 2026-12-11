@@ -15,36 +15,44 @@
  */
 class LOGICA_API VendaBody : public Body {
 public:
-    VendaBody();
+    VendaBody(); ///< venda vazia
+    /// @copydoc VendaImpl::VendaImpl(int, int, const std::string&, int, const Dinheiro&, const Data&, int)
     VendaBody(int id, int idUnidade, const std::string& codigoProduto,
               int quantidade, const Dinheiro& valorTotal, const Data& data,
               int idUsuario);
-    ~VendaBody();
+    ~VendaBody(); ///< destrutor
 
+    /// @copydoc Venda::id
     int id() const;
+    /// @copydoc Venda::idUnidade
     int idUnidade() const;
+    /// @copydoc Venda::codigoProduto
     const std::string& codigoProduto() const;
+    /// @copydoc Venda::quantidade
     int quantidade() const;
+    /// @copydoc Venda::valorTotal
     const Dinheiro& valorTotal() const;
+    /// @copydoc Venda::data
     const Data& data() const;
+    /// @copydoc Venda::idUsuario
     int idUsuario() const;
 
 private:
-    int         id_, idUnidade_;
-    std::string codigoProduto_;
-    int         quantidade_;
-    Dinheiro    valorTotal_;
-    Data        data_;
-    int         idUsuario_;
+    int         id_;            ///< id da venda
+    int         idUnidade_;     ///< unidade
+    std::string codigoProduto_; ///< produto vendido
+    int         quantidade_;    ///< quantidade vendida
+    Dinheiro    valorTotal_;    ///< preco x quantidade
+    Data        data_;          ///< dia da venda
+    int         idUsuario_;     ///< quem vendeu
 };
 
 /**
- * @brief Implementação concreta de venda (handle de VendaBody)
- * 
+ * @brief Implementacao concreta de venda (handle de VendaBody)
  */
 class LOGICA_API VendaImpl : public Venda, public Handle<VendaBody> {
     public:
-        VendaImpl();
+        VendaImpl(); ///< venda vazia
         /**
          * @brief Cria o registro de uma venda
          * 
@@ -59,9 +67,18 @@ class LOGICA_API VendaImpl : public Venda, public Handle<VendaBody> {
         VendaImpl(int id, int idUnidade, const std::string& codigoProduto,
             int quantidade, const Dinheiro& valorTotal, const Data& data,
             int idUsuario);
+        /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o venda copiado
+     */
         VendaImpl(const VendaImpl& o);
+        /**
+         * @brief Atribuicao (compartilha o corpo)
+         * @param o venda atribuido
+         * @return este objeto
+         */
         VendaImpl& operator=(const VendaImpl& o);
-        ~VendaImpl();
+        ~VendaImpl(); ///< destrutor
 
         int id() const override;
         int idUnidade() const override;

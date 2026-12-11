@@ -14,9 +14,11 @@
 class FabricaSQLiteBody : public FabricaBaseBody {
 public:
     FabricaSQLiteBody();                               ///< usa o arquivo "bompreco.db"
-    explicit FabricaSQLiteBody(const std::string& caminho); ///< abre o arquivo (ou ":memory:")
+    /// @copydoc FabricaSQLite::FabricaSQLite(const std::string&)
+    explicit FabricaSQLiteBody(const std::string& caminho);
     ~FabricaSQLiteBody() override;                     ///< fecha a conexao
-    Banco* criarBanco() override;                      ///< novo BancoSQLite carregado do arquivo
+    /// @return novo BancoSQLite carregado do arquivo
+    Banco* criarBanco() override;
 };
 
 /**
@@ -33,8 +35,17 @@ public:
      * @throw ErroPersistencia se o banco nao puder ser aberto
      */
     explicit FabricaSQLite(const std::string& caminho);
-    FabricaSQLite(const FabricaSQLite& o);            ///< compartilha o corpo
-    FabricaSQLite& operator=(const FabricaSQLite& o); ///< compartilha o corpo
+    /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o fabrica copiada
+     */
+    FabricaSQLite(const FabricaSQLite& o);
+    /**
+     * @brief Atribuicao (compartilha o corpo)
+     * @param o fabrica atribuida
+     * @return esta fabrica
+     */
+    FabricaSQLite& operator=(const FabricaSQLite& o);
     ~FabricaSQLite() override;                        ///< destrutor
 };
 

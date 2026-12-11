@@ -1,3 +1,7 @@
+/**
+ * @file sessao_impl.cpp
+ * @brief Implementacao de SessaoImpl e SessaoBody
+ */
 #include "sessao_impl.h"
 
 // ---- SessaoBody ----

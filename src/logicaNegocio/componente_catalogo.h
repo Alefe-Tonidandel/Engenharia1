@@ -20,17 +20,25 @@ class ComponenteCatalogo {
 public:
     virtual ~ComponenteCatalogo() {} ///< destrutor virtual
 
-    virtual const std::string& nome() const = 0;  ///< nome da categoria ou do produto
-    virtual bool ehCategoria() const = 0;         ///< true se for um no composto
-    virtual int quantidadeValida() const = 0;     ///< soma dos saldos validos
-    virtual int quantidadeVencida() const = 0;    ///< soma dos saldos vencidos
-    virtual Dinheiro valorEmEstoque() const = 0;  ///< custo x quantidade valida
-    virtual int produtosAbaixoDoMinimo() const = 0; ///< quantos produtos estao abaixo do minimo
+    /// @return nome da categoria ou do produto
+    virtual const std::string& nome() const = 0;
+    /// @return true se for um no composto (categoria)
+    virtual bool ehCategoria() const = 0;
+    /// @return soma dos saldos validos
+    virtual int quantidadeValida() const = 0;
+    /// @return soma dos saldos vencidos
+    virtual int quantidadeVencida() const = 0;
+    /// @return custo x quantidade valida
+    virtual Dinheiro valorEmEstoque() const = 0;
+    /// @return quantos produtos estao abaixo do minimo (0 ou 1 numa folha)
+    virtual int produtosAbaixoDoMinimo() const = 0;
 
-    virtual int quantidadeFilhos() const = 0;     ///< filhos diretos (0 numa folha)
+    /// @return numero de filhos diretos (0 numa folha)
+    virtual int quantidadeFilhos() const = 0;
     /**
      * @brief Filho direto
      * @param i indice, 0 <= i < quantidadeFilhos()
+     * @return o i-esimo filho
      * @throw std::out_of_range se o indice for invalido (sempre, numa folha)
      */
     virtual const ComponenteCatalogo& filho(int i) const = 0;

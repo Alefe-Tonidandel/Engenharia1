@@ -32,28 +32,50 @@
  *          regras e ser passada como parametro de template.
  */
 struct RegrasPadrao {
-    /// Gestor da rede e administrador cadastram produtos e definem preco
+    /**
+     * @brief Gestor da rede e administrador cadastram produtos e definem preco
+     * @param p perfil do usuario
+     * @return true se o perfil pode
+     */
     static bool podeGerirCatalogo(Perfil p) {
         return p == Perfil::GestorRede || p == Perfil::Administrador;
     }
-    /// Repositor e gerente registram a entrada de lotes na propria unidade
+    /**
+     * @brief Repositor e gerente registram a entrada de lotes na propria unidade
+     * @param p perfil do usuario
+     * @return true se o perfil pode
+     */
     static bool podeRegistrarEntrada(Perfil p) {
         return p == Perfil::RepositorEstoque || p == Perfil::GerenteUnidade;
     }
-    /// Operador de caixa e gerente registram vendas na propria unidade
+    /**
+     * @brief Operador de caixa e gerente registram vendas na propria unidade
+     * @param p perfil do usuario
+     * @return true se o perfil pode
+     */
     static bool podeRegistrarVenda(Perfil p) {
         return p == Perfil::OperadorCaixa || p == Perfil::GerenteUnidade;
     }
-    /// Perfis que consultam o estoque, mas so da propria unidade
+    /**
+     * @brief Perfis que consultam o estoque, mas so da propria unidade
+     * @param p perfil do usuario
+     * @return true se o perfil pode
+     */
     static bool consultaSoPropriaUnidade(Perfil p) {
         return p == Perfil::RepositorEstoque || p == Perfil::GerenteUnidade;
     }
-    /// Perfis que consultam o estoque de qualquer unidade (informando qual)
+    /**
+     * @brief Perfis que consultam o estoque de qualquer unidade (informando qual)
+     * @param p perfil do usuario
+     * @return true se o perfil pode
+     */
     static bool consultaQualquerUnidade(Perfil p) {
         return p == Perfil::GestorRede || p == Perfil::Administrador;
     }
     /**
      * @brief Ordem de baixa dos lotes numa venda: FEFO (vence primeiro, sai primeiro)
+     * @param a um lote do produto
+     * @param b outro lote do mesmo produto
      * @return true se o lote a deve ser usado antes do lote b
      */
     static bool saiAntes(const LoteEstoque& a, const LoteEstoque& b) {
@@ -67,7 +89,12 @@ struct RegrasPadrao {
  *          RegrasPadrao.
  */
 struct RegrasSaidaFIFO : RegrasPadrao {
-    /// true se o lote a entrou antes do lote b (empate: menor id primeiro)
+    /**
+     * @brief Ordem FIFO: o lote que entrou primeiro sai primeiro
+     * @param a um lote do produto
+     * @param b outro lote do mesmo produto
+     * @return true se a entrou antes de b (empate: menor id primeiro)
+     */
     static bool saiAntes(const LoteEstoque& a, const LoteEstoque& b) {
         if (a.dataEntrada() == b.dataEntrada()) return a.id() < b.id();
         return a.dataEntrada() < b.dataEntrada();

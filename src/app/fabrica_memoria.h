@@ -14,7 +14,8 @@ class FabricaMemoriaBody : public FabricaBaseBody {
 public:
     FabricaMemoriaBody();            ///< construtor
     ~FabricaMemoriaBody() override;  ///< destrutor
-    Banco* criarBanco() override;    ///< novo BancoImpl vazio
+    /// @return novo BancoImpl vazio
+    Banco* criarBanco() override;
 };
 
 /**
@@ -24,8 +25,17 @@ public:
 class FabricaMemoria : public FabricaHandle<FabricaMemoriaBody> {
 public:
     FabricaMemoria();                                   ///< construtor
-    FabricaMemoria(const FabricaMemoria& o);            ///< compartilha o corpo
-    FabricaMemoria& operator=(const FabricaMemoria& o); ///< compartilha o corpo
+    /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o fabrica copiada
+     */
+    FabricaMemoria(const FabricaMemoria& o);
+    /**
+     * @brief Atribuicao (compartilha o corpo)
+     * @param o fabrica atribuida
+     * @return esta fabrica
+     */
+    FabricaMemoria& operator=(const FabricaMemoria& o);
     ~FabricaMemoria() override;                         ///< destrutor
 };
 

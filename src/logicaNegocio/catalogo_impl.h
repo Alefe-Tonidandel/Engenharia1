@@ -37,7 +37,8 @@ public:
     int quantidadeFilhos() const override;
     const ComponenteCatalogo& filho(int i) const override;
 
-    const ItemEstoque& item() const; ///< linha da consulta de estoque deste produto
+    /// @return linha da consulta de estoque deste produto
+    const ItemEstoque& item() const;
 
 private:
     ItemEstoque item_;  ///< situacao do estoque
@@ -55,7 +56,10 @@ public:
     CategoriaCatalogo(const CategoriaCatalogo&) = delete;            ///< nao copiavel
     CategoriaCatalogo& operator=(const CategoriaCatalogo&) = delete; ///< nao copiavel
 
-    /// Adiciona um filho (a categoria passa a ser dona dele)
+    /**
+     * @brief Adiciona um filho (a categoria passa a ser dona dele)
+     * @param filho subcategoria ou produto
+     */
     void adicionar(std::unique_ptr<ComponenteCatalogo> filho);
     /**
      * @brief Subcategoria direta com esse nome, criada se ainda nao existir

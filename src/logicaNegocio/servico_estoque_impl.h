@@ -27,28 +27,41 @@ template <class Regras>
 class ServicoEstoqueBody : public Body {
 public:
     ServicoEstoqueBody();                                  ///< sem sessao: tudo e negado
-    ServicoEstoqueBody(const Sessao& sessao, Banco& banco); ///< recebe as dependencias
+    /**
+     * @brief Recebe as dependencias (injecao pelo construtor)
+     * @param sessao sessao do usuario (nao e copiada: deve durar mais que o servico)
+     * @param banco  repositorio usado nas operacoes
+     */
+    ServicoEstoqueBody(const Sessao& sessao, Banco& banco);
     ~ServicoEstoqueBody();                                 ///< destrutor
 
-    /// @see ServicoEstoque::registrarEntrada
+    /// @copydoc ServicoEstoque::registrarEntrada
     Resultado<const LoteEstoque*> registrarEntrada(const std::string& codigo, int quantidade, const Data& validade);
-    /// @see ServicoEstoque::registrarVenda
+    /// @copydoc ServicoEstoque::registrarVenda
     Resultado<const Venda*> registrarVenda(const std::string& codigo, int quantidade);
-    /// @see ServicoEstoque::consultarEstoque
+    /// @copydoc ServicoEstoque::consultarEstoque
     Resultado<std::vector<ItemEstoque> > consultarEstoque(const FiltroEstoque& filtro);
-    /// @see ServicoEstoque::consultarCatalogo
+    /// @copydoc ServicoEstoque::consultarCatalogo
     Resultado<std::shared_ptr<const ComponenteCatalogo> > consultarCatalogo(const FiltroEstoque& filtro);
-    bool podeRegistrarEntrada() const; ///< @see ServicoEstoque::podeRegistrarEntrada
-    bool podeRegistrarVenda() const;   ///< @see ServicoEstoque::podeRegistrarVenda
-    bool podeConsultarEstoque() const; ///< @see ServicoEstoque::podeConsultarEstoque
-    bool consultaExigeUnidade() const; ///< @see ServicoEstoque::consultaExigeUnidade
+    /// @copydoc ServicoEstoque::podeRegistrarEntrada
+    bool podeRegistrarEntrada() const;
+    /// @copydoc ServicoEstoque::podeRegistrarVenda
+    bool podeRegistrarVenda() const;
+    /// @copydoc ServicoEstoque::podeConsultarEstoque
+    bool podeConsultarEstoque() const;
+    /// @copydoc ServicoEstoque::consultaExigeUnidade
+    bool consultaExigeUnidade() const;
 
 private:
-    /// perfil do usuario logado, ou false se nao houver sessao
+    /**
+     * @brief Perfil do usuario da sessao
+     * @param p [saida] perfil
+     * @return false se nao houver sessao
+     */
     bool perfil(Perfil& p) const;
 
     /**
-     * @brief Decide qual unidade o usuario logado pode consultar
+     * @brief Decide qual unidade o usuario da sessao pode consultar
      * @param filtro    filtro recebido
      * @param idUnidade [saida] unidade a consultar
      * @param mensagem  [saida] mensagem de erro
@@ -56,7 +69,7 @@ private:
      */
     Erro unidadeConsultada(const FiltroEstoque& filtro, int& idUnidade, std::string& mensagem) const;
 
-    const Sessao* sessao_; ///< usuario logado
+    const Sessao* sessao_; ///< sessao do usuario (nao-proprietario)
     Banco*        banco_;  ///< repositorio
 };
 
@@ -69,9 +82,23 @@ class ServicoEstoqueGenerico : public ServicoEstoque,
                                public Handle<ServicoEstoqueBody<Regras> > {
 public:
     ServicoEstoqueGenerico();                                     ///< sem sessao
-    ServicoEstoqueGenerico(const Sessao& sessao, Banco& banco);   ///< injecao das dependencias
-    ServicoEstoqueGenerico(const ServicoEstoqueGenerico& o);      ///< compartilha o corpo
-    ServicoEstoqueGenerico& operator=(const ServicoEstoqueGenerico& o); ///< compartilha o corpo
+    /**
+     * @brief Recebe as dependencias (injecao pelo construtor)
+     * @param sessao sessao do usuario (nao e copiada: deve durar mais que o servico)
+     * @param banco  repositorio usado nas operacoes
+     */
+    ServicoEstoqueGenerico(const Sessao& sessao, Banco& banco);
+    /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o servico copiado
+     */
+    ServicoEstoqueGenerico(const ServicoEstoqueGenerico& o);
+    /**
+     * @brief Atribuicao (compartilha o corpo)
+     * @param o servico atribuido
+     * @return este servico
+     */
+    ServicoEstoqueGenerico& operator=(const ServicoEstoqueGenerico& o);
     ~ServicoEstoqueGenerico();                                    ///< destrutor
 
     Resultado<const LoteEstoque*> registrarEntrada(const std::string& codigo, int quantidade, const Data& validade) override;
@@ -377,10 +404,12 @@ bool ServicoEstoqueGenerico<Regras>::consultaExigeUnidade() const {
     return this->pImpl_->consultaExigeUnidade();
 }
 
+/// @cond INTERNO
 // As regras padrao sao instanciadas uma unica vez, dentro da DLL
 // (servico_estoque_impl.cpp); os outros componentes importam de la.
 extern template class LOGICA_API ServicoEstoqueBody<RegrasPadrao>;
 extern template class LOGICA_API ServicoEstoqueGenerico<RegrasPadrao>;
+/// @endcond
 
 /// Servico de estoque com as regras padrao da rede
 typedef ServicoEstoqueGenerico<RegrasPadrao> ServicoEstoqueImpl;

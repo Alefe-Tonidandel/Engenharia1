@@ -32,18 +32,29 @@ public:
     ControladorSessao(Fabrica& fabrica, Banco& banco, QObject* parent = nullptr);
     ~ControladorSessao() override; ///< apaga os servicos e a sessao
 
-    int quantidadeUsuarios() const;        ///< usuarios cadastrados
-    const Usuario& usuario(int i) const;   ///< i-esimo usuario cadastrado
+    /// @return numero de usuarios cadastrados
+    int quantidadeUsuarios() const;
+    /**
+     * @brief Usuario cadastrado pela posicao (para montar a lista "Operando como")
+     * @param i posicao (0 <= i < quantidadeUsuarios())
+     * @return o i-esimo usuario
+     */
+    const Usuario& usuario(int i) const;
 
     /**
      * @brief Passa a operar como o usuario de id informado
+     * @param idUsuario id do usuario escolhido
      * @return false (e nada muda) se o id nao existir
      */
     bool operarComo(int idUsuario);
-    bool temSessao() const;                ///< true se ha um usuario em operacao
-    const Usuario& usuarioAtual() const;   ///< usuario em operacao (exige temSessao())
-    ServicoCadastros& cadastros();         ///< servico de cadastros do usuario atual
-    ServicoEstoque& estoque();             ///< servico de estoque do usuario atual
+    /// @return true se ha um usuario em operacao
+    bool temSessao() const;
+    /// @return usuario em operacao (exige temSessao())
+    const Usuario& usuarioAtual() const;
+    /// @return servico de cadastros do usuario atual (exige temSessao())
+    ServicoCadastros& cadastros();
+    /// @return servico de estoque do usuario atual (exige temSessao())
+    ServicoEstoque& estoque();
 
 signals:
     /// O usuario em operacao mudou (os servicos antigos foram apagados)

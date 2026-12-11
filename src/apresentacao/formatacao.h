@@ -18,17 +18,41 @@ class QLabel;
  * @brief Funcoes de apresentacao (so formatam; nenhuma regra de negocio)
  */
 namespace Formatacao {
-/// "R$ 22,40"
+/**
+ * @brief Valor para exibir
+ * @param d valor
+ * @return texto no formato "R$ 22,40"
+ */
 APRESENTACAO_API QString texto(const Dinheiro& d);
-/// "30/10/2026"
+/**
+ * @brief Data para exibir
+ * @param d data
+ * @return texto no formato "30/10/2026"
+ */
 APRESENTACAO_API QString texto(const Data& d);
-/// Nome do perfil para exibir (ex.: "Operador de caixa")
+/**
+ * @brief Nome do perfil para exibir
+ * @param p perfil
+ * @return nome legivel (ex.: "Operador de caixa")
+ */
 APRESENTACAO_API QString texto(Perfil p);
-/// QDate do Qt -> Data da logica
+/**
+ * @brief Converte a data do Qt para a da logica
+ * @param d data do Qt
+ * @return a mesma data como Data
+ */
 APRESENTACAO_API Data paraData(const QDate& d);
-/// Data da logica -> QDate do Qt
+/**
+ * @brief Converte a data da logica para a do Qt
+ * @param d data da logica
+ * @return a mesma data como QDate
+ */
 APRESENTACAO_API QDate paraQDate(const Data& d);
-/// Valor digitado em reais -> Dinheiro
+/**
+ * @brief Converte o valor digitado em reais
+ * @param reais valor do campo (ex.: 11.2)
+ * @return o valor em Dinheiro (centavos)
+ */
 APRESENTACAO_API Dinheiro paraDinheiro(double reais);
 /**
  * @brief Mostra o resultado de uma operacao num QLabel (verde ou vermelho)

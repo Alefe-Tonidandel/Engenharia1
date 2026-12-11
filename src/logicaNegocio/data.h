@@ -14,18 +14,39 @@
  */
 class LOGICA_API DataBody : public Body {
 public:
-    DataBody();                              // 01/01/1970
+    DataBody(); ///< 01/01/1970
+    /**
+     * @brief Cria o corpo com a data
+     * @param ano ano (ex.: 2026)
+     * @param mes mes (1 a 12)
+     * @param dia dia do mes
+     */
     DataBody(int ano, int mes, int dia);
-    ~DataBody();
+    ~DataBody(); ///< destrutor
 
+    /// @return ano
     int ano() const;
+    /// @return mes (1 a 12)
     int mes() const;
+    /// @return dia do mes
     int dia() const;
+    /**
+     * @brief Compara com outra data
+     * @param o outra data
+     * @return true se esta data vem antes de o
+     */
     bool menorQue(const DataBody& o) const;
+    /**
+     * @brief Compara com outra data
+     * @param o outra data
+     * @return true se as duas datas forem o mesmo dia
+     */
     bool igual(const DataBody& o) const;
 
 private:
-    int ano_, mes_, dia_;
+    int ano_; ///< ano
+    int mes_; ///< mes
+    int dia_; ///< dia
 };
 
 /**
@@ -35,7 +56,7 @@ private:
  */
 class LOGICA_API Data : public Handle<DataBody> {
 public:
-    Data();                              // 01/01/1970
+    Data(); ///< 01/01/1970
     /**
      * @brief Cria uma data
      * 
@@ -44,27 +65,55 @@ public:
      * @param dia Dia do mes
      */
     Data(int ano, int mes, int dia);
-    Data(const Data& o);                     // construtor de copia (compartilha o corpo)
-    Data& operator=(const Data& o);          // atribuicao (compartilha o corpo)
-    ~Data();                                 // destrutor
+    /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o data copiada
+     */
+    Data(const Data& o);
+    /**
+     * @brief Atribuicao (compartilha o corpo)
+     * @param o data atribuida
+     * @return esta data
+     */
+    Data& operator=(const Data& o);
+    ~Data(); ///< destrutor
 
+    /// @return ano
     int ano() const;
+    /// @return mes (1 a 12)
     int mes() const;
+    /// @return dia do mes
     int dia() const;
+    /**
+     * @brief Ordem cronologica
+     * @param o outra data
+     * @return true se esta data vem antes de o
+     */
     bool operator<(const Data& o) const;
+    /**
+     * @brief Igualdade
+     * @param o outra data
+     * @return true se for o mesmo dia
+     */
     bool operator==(const Data& o) const;
 };
 
-LOGICA_API std::ostream& operator<<(std::ostream& os, const Data& d);   // dd/mm/aaaa
+/**
+ * @brief Escreve a data no formato dd/mm/aaaa
+ * @param os fluxo de saida
+ * @param d  data
+ * @return o proprio fluxo
+ */
+LOGICA_API std::ostream& operator<<(std::ostream& os, const Data& d);
 
 /**
- * @brief Data de hoje 
+ * @brief Data de hoje, que os testes podem fixar
  * @details Classe so com membros estaticos (nao pode ser instanciada),
  *          por isso nao usa Handle/Body.
  */
-//permite fixar as datas nos testes
 class LOGICA_API Relogio {
 public:
+    /// @return a data fixada com fixar(), ou a data do sistema
     static Data hoje();
     /**
      * @brief Fixar a data retornada por hoje()

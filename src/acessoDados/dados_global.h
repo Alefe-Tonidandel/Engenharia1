@@ -4,6 +4,11 @@
  * @details O CMake define ACESSODADOS_BUILD ao compilar a propria DLL
  *          (dllexport); os demais componentes importam (dllimport).
  */
+/**
+ * @def DADOS_API
+ * @brief Marca um simbolo publico de acessoDados.dll (dllexport ao compilar a
+ *        biblioteca, dllimport para quem a usa)
+ */
 #ifndef DADOS_GLOBAL_H
 #define DADOS_GLOBAL_H
 

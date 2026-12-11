@@ -1,3 +1,7 @@
+/**
+ * @file data.cpp
+ * @brief Implementacao de Data, DataBody e Relogio
+ */
 #include "data.h"
 #include <ctime>
 #include <iomanip>
@@ -46,8 +50,8 @@ std::ostream& operator<<(std::ostream& os, const Data& d) {
 }
 
 //Relogio 
-static bool fixada_ = false;
-static Data dataFixa_;
+static bool fixada_ = false; ///< true depois de Relogio::fixar
+static Data dataFixa_;       ///< data devolvida por Relogio::hoje quando fixada
 
 Data Relogio::hoje() {
     if (fixada_) return dataFixa_;

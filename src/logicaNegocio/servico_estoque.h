@@ -18,14 +18,14 @@
 /**
  * @brief Servico de estoque
  * @details Registra entradas de lotes e vendas, sempre na unidade do usuario
- *          logado, e consulta o estoque.
+ *          da sessao, e consulta o estoque.
  */
 class ServicoEstoque {
 public:
     virtual ~ServicoEstoque() {} ///< destrutor virtual
 
     /**
-     * @brief Registra a entrada de um lote na unidade do usuario logado
+     * @brief Registra a entrada de um lote na unidade do usuario da sessao
      * @param codigo     codigo do produto
      * @param quantidade quantidade recebida (> 0)
      * @param validade   validade do lote (nao pode ter passado)
@@ -57,13 +57,13 @@ public:
      */
     virtual Resultado<std::shared_ptr<const ComponenteCatalogo> > consultarCatalogo(const FiltroEstoque& filtro) = 0;
 
-    /// true se o usuario da sessao pode registrar entrada de lotes
+    /// @return true se o usuario da sessao pode registrar entrada de lotes
     virtual bool podeRegistrarEntrada() const = 0;
-    /// true se o usuario da sessao pode registrar vendas
+    /// @return true se o usuario da sessao pode registrar vendas
     virtual bool podeRegistrarVenda() const = 0;
-    /// true se o usuario da sessao pode consultar o estoque (de alguma unidade)
+    /// @return true se o usuario da sessao pode consultar o estoque (de alguma unidade)
     virtual bool podeConsultarEstoque() const = 0;
-    /// true se o usuario da sessao precisa informar a unidade na consulta
+    /// @return true se o usuario da sessao precisa informar a unidade na consulta
     virtual bool consultaExigeUnidade() const = 0;
 };
 

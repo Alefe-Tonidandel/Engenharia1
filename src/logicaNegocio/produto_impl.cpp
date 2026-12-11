@@ -1,3 +1,7 @@
+/**
+ * @file produto_impl.cpp
+ * @brief Implementacao de ProdutoImpl e ProdutoBody
+ */
 #include "produto_impl.h"
 
 // ---- ProdutoBody ----

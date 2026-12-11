@@ -24,12 +24,19 @@ public:
     FabricaBaseBody();           ///< construtor
     virtual ~FabricaBaseBody();  ///< destrutor virtual
 
-    /// Factory Method: cada familia decide qual Banco criar
+    /**
+     * @brief Factory Method: cada familia decide qual Banco criar
+     * @return o banco da familia
+     */
     virtual Banco* criarBanco() = 0;
 
+    /// @copydoc Fabrica::criarUsuario
     Usuario* criarUsuario(int id, const std::string& nome, Perfil perfil, int idUnidade);
+    /// @copydoc Fabrica::criarSessao
     Sessao* criarSessao(const Usuario& u);
+    /// @copydoc Fabrica::criarServicoCadastros
     ServicoCadastros* criarServicoCadastros(const Sessao& sessao, Banco& banco);
+    /// @copydoc Fabrica::criarServicoEstoque
     ServicoEstoque* criarServicoEstoque(const Sessao& sessao, Banco& banco);
 };
 
@@ -55,9 +62,19 @@ public:
 
 protected:
     FabricaHandle() : Fabrica(), Handle<CorpoFabrica>() {}                ///< corpo padrao
-    explicit FabricaHandle(CorpoFabrica* corpo) : Fabrica(), Handle<CorpoFabrica>(corpo) {} ///< corpo pronto
-    FabricaHandle(const FabricaHandle& o) : Fabrica(), Handle<CorpoFabrica>(o) {} ///< compartilha o corpo
-    FabricaHandle& operator=(const FabricaHandle& o) {                     ///< compartilha o corpo
+    /// @param corpo corpo ja construido (com parametros)
+    explicit FabricaHandle(CorpoFabrica* corpo) : Fabrica(), Handle<CorpoFabrica>(corpo) {}
+    /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o fabrica copiada
+     */
+    FabricaHandle(const FabricaHandle& o) : Fabrica(), Handle<CorpoFabrica>(o) {}
+    /**
+     * @brief Atribuicao (compartilha o corpo)
+     * @param o fabrica atribuida
+     * @return esta fabrica
+     */
+    FabricaHandle& operator=(const FabricaHandle& o) {
         Handle<CorpoFabrica>::operator=(o);
         return *this;
     }

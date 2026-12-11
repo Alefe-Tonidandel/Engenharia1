@@ -16,6 +16,12 @@
 #include "controlador_sessao.h"
 #include "janela_principal.h"
 
+/**
+ * @brief Monta a aplicacao e abre a janela principal
+ * @param argc numero de argumentos (repassado ao Qt)
+ * @param argv argumentos (repassados ao Qt)
+ * @return codigo de saida do laco de eventos (1 se o banco nao abrir)
+ */
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     const std::string arquivo =
