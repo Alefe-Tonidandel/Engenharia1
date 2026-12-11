@@ -40,12 +40,6 @@ class Banco {
 
 
         /**
-         * @brief Soma dos saldos dos lotes ainda validos de um produto 
-         * 
-         */
-        virtual int saldoValido(int idUnidade, const std::string& codigoProduto, const Data& hoje) const = 0;
-
-        /**
          * @brief Cria e guarda o reg de uma venda 
          * 
          */

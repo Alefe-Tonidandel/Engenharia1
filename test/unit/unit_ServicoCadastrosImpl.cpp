@@ -7,10 +7,10 @@
  */
 #include <cassert>
 #include "unit_ServicoCadastrosImpl.h"
-#include "../../src/servico_cadastros_impl.h"
-#include "../../src/banco_impl.h"
-#include "../../src/sessao_impl.h"
-#include "../../src/usuario_impl.h"
+#include "servico_cadastros_impl.h"
+#include "banco_impl.h"
+#include "sessao_impl.h"
+#include "usuario_impl.h"
 
 static DadosProduto dadosTomate() {
     DadosProduto d = {"BP-1265", "Tomate italiano (kg)", "Hortifruti", Dinheiro::reais(8.40), 20};

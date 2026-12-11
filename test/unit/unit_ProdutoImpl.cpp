@@ -1,6 +1,6 @@
 #include <cassert>
 #include "unit_ProdutoImpl.h"
-#include "../../src/produto_impl.h"
+#include "produto_impl.h"
 
 void unit_ProdutoImpl_construtor(void){
     ProdutoImpl vazio;

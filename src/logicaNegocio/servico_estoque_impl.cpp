@@ -1,4 +1,9 @@
+/**
+ * @file servico_estoque_impl.cpp
+ * @brief Implementacao de ServicoEstoqueBody e ServicoEstoqueImpl
+ */
 #include "servico_estoque_impl.h"
+#include "regras_estoque.h"
 #include <algorithm>
 #include <vector>
 
@@ -57,7 +62,7 @@ ResVenda ServicoEstoqueBody::registrarVenda(const std::string& codigo,
         return ResVenda::falha(Erro::ProdutoSemPreco, "Produto sem preco");
 
     Data hoje = Relogio::hoje();
-    if (quantidade > banco_->saldoValido(eu.idUnidade(), codigo, hoje))
+    if (quantidade > RegrasEstoque::saldoValido(*banco_, eu.idUnidade(), codigo, hoje))
         return ResVenda::falha(Erro::EstoqueInsuficiente,
                                "Estoque valido insuficiente");
 

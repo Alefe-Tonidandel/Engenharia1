@@ -11,6 +11,8 @@
 
 /**
  * @brief Corpo da fabrica: unico ponto que conhece as classes concretas
+ * @details Fica no executavel (biblioteca estatica composicao), fora das
+ *          tres DLLs, porque e ela que liga logicaNegocio e acessoDados.
  */
 class FabricaBody : public Body {
 public:

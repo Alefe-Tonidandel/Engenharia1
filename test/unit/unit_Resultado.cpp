@@ -7,8 +7,8 @@
  */
 #include <cassert>
 #include "unit_Resultado.h"
-#include "../../src/tipos.h"
-#include "../../src/dinheiro.h"
+#include "tipos.h"
+#include "dinheiro.h"
 
 void unit_Resultado_construtor(void){
     Resultado<int> r;                                 // comeca sem erro

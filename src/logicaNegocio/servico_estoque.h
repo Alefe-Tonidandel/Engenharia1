@@ -9,6 +9,7 @@
 #include <vector>
 #include "tipos.h"
 #include "item_estoque.h"
+#include "filtro_estoque.h"
 #include "lote.h"
 #include "venda.h"
 

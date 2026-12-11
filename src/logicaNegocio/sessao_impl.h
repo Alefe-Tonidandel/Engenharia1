@@ -14,7 +14,7 @@
 /**
  * @brief Corpo da sessao: guarda o usuario logado
  */
-class SessaoBody : public Body {
+class LOGICA_API SessaoBody : public Body {
 public:
     SessaoBody();                        ///<Sessao c usuario vazio
     explicit SessaoBody(const Usuario& u);
@@ -29,7 +29,7 @@ private:
 /**
  * @brief Classe concreta de sessao (handle de SessaoBody)
  */
-class SessaoImpl: public Sessao, public Handle<SessaoBody> {
+class LOGICA_API SessaoImpl: public Sessao, public Handle<SessaoBody> {
     public: 
         SessaoImpl(); ///<Sessao c usuario vazio
         explicit SessaoImpl(const Usuario& u);

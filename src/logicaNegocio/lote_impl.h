@@ -13,7 +13,7 @@
 /**
  * @brief Corpo do lote: guarda os dados e o saldo
  */
-class LoteEstoqueBody : public Body {
+class LOGICA_API LoteEstoqueBody : public Body {
 public:
     LoteEstoqueBody();
     LoteEstoqueBody(int id, int idUnidade, const std::string& codigoProduto, int quantidade,
@@ -42,7 +42,7 @@ private:
  * @brief Classe concreta LoteEstoque (handle de LoteEstoqueBody)
  * @details Copias compartilham o corpo: baixar() numa copia muda o saldo de todas.
  */
-class LoteEstoqueImpl : public LoteEstoque, public Handle<LoteEstoqueBody> {
+class LOGICA_API LoteEstoqueImpl : public LoteEstoque, public Handle<LoteEstoqueBody> {
     public:
         LoteEstoqueImpl();
         /**

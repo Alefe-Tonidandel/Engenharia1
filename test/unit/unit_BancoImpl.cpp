@@ -1,6 +1,6 @@
 #include <cassert>
 #include "unit_BancoImpl.h"
-#include "../../src/banco_impl.h"
+#include "banco_impl.h"
 
 // ---- dados da Sprint 2 usados em varios testes ----
 static ProdutoImpl tomate() {
@@ -130,15 +130,6 @@ void unit_BancoImpl_buscarLote(void){
     assert(banco.buscarLote(99) == nullptr);          // lote que nao existe
 }
 
-void unit_BancoImpl_saldoValido(void){
-    BancoImpl banco;
-    banco.adicionarLote(1, "BP-1265", 30, Data(2026, 10, 26), Data(2026, 10, 30));
-    banco.adicionarLote(1, "BP-1265", 50, Data(2026, 10, 26), Data(2026, 11, 5));
-    assert(banco.saldoValido(1, "BP-1265", Data(2026, 10, 28)) == 80);   // os dois validos
-    assert(banco.saldoValido(1, "BP-1265", Data(2026, 10, 31)) == 50);   // lote 1 vencido nao conta
-    assert(banco.saldoValido(2, "BP-1265", Data(2026, 10, 28)) == 0);    // outra unidade
-}
-
 void unit_BancoImpl_adicionarVenda(void){
     BancoImpl banco;
     const Venda& v = banco.adicionarVenda(1, "BP-1265", 2, Dinheiro::reais(22.40),
@@ -176,7 +167,6 @@ void run_unit_tests_BancoImpl(void){
     unit_BancoImpl_quantidadeLotes();
     unit_BancoImpl_lote();
     unit_BancoImpl_buscarLote();
-    unit_BancoImpl_saldoValido();
     unit_BancoImpl_adicionarVenda();
     unit_BancoImpl_quantidadeVendas();
     unit_BancoImpl_venda();

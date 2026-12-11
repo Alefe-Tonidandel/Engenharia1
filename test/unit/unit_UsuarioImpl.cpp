@@ -5,7 +5,7 @@
  */
 #include <cassert>
 #include "unit_UsuarioImpl.h"
-#include "../../src/usuario_impl.h"
+#include "usuario_impl.h"
 
 void unit_UsuarioImpl_construtor(void){
     UsuarioImpl vazio;

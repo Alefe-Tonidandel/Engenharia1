@@ -14,7 +14,7 @@
  * @brief Corpo do servico de estoque: regras de entrada, venda e consulta
  * @details Guarda ponteiros NAO-proprietarios para a Sessao e o Banco.
  */
-class ServicoEstoqueBody : public Body {
+class LOGICA_API ServicoEstoqueBody : public Body {
 public:
     ServicoEstoqueBody();
     ServicoEstoqueBody(const Sessao& sessao, Banco& banco);
@@ -33,7 +33,7 @@ private:
  * @brief Implementacao concreta de ServicoEstoque (handle de ServicoEstoqueBody)
  * 
  */
-class ServicoEstoqueImpl : public ServicoEstoque, public Handle<ServicoEstoqueBody> {
+class LOGICA_API ServicoEstoqueImpl : public ServicoEstoque, public Handle<ServicoEstoqueBody> {
 public:
     ServicoEstoqueImpl();
     ServicoEstoqueImpl(const Sessao& sessao, Banco& banco);

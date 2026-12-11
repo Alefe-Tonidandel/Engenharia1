@@ -16,13 +16,13 @@
 #include <string>
 #include <vector>
 #include "unit_HandleBody.h"
-#include "../../src/handle_body.h"
-#include "../../src/banco_impl.h"
-#include "../../src/sessao_impl.h"
-#include "../../src/servico_cadastros_impl.h"
-#include "../../src/servico_estoque_impl.h"
-#include "../../src/item_estoque.h"
-#include "../../src/fabrica_impl.h"
+#include "handle_body.h"
+#include "banco_impl.h"
+#include "sessao_impl.h"
+#include "servico_cadastros_impl.h"
+#include "servico_estoque_impl.h"
+#include "item_estoque.h"
+#include "fabrica_impl.h"
 
 // ================= contadores =================
 struct Contagem {

@@ -8,10 +8,11 @@
  */
 #include <cassert>
 #include "unit_ServicoEstoqueImpl.h"
-#include "../../src/servico_estoque_impl.h"
-#include "../../src/banco_impl.h"
-#include "../../src/sessao_impl.h"
-#include "../../src/usuario_impl.h"
+#include "servico_estoque_impl.h"
+#include "banco_impl.h"
+#include "sessao_impl.h"
+#include "regras_estoque.h"
+#include "usuario_impl.h"
 
 // Catalogo da Tabela 3 ja com os precos
 static void montarCatalogo(BancoImpl& banco) {
@@ -96,7 +97,7 @@ void unit_ServicoEstoqueImpl_registrarEntrada(void){
 
     // ok: outro lote do mesmo produto -> BP-1265 com 80 em 2 lotes
     assert(estoque.registrarEntrada("BP-1265", 50, Data(2026, 11, 5)).ok());
-    assert(banco.saldoValido(1, "BP-1265", Data(2026, 10, 26)) == 80);
+    assert(RegrasEstoque::saldoValido(banco, 1, "BP-1265", Data(2026, 10, 26)) == 80);
 
     // erros: nenhum lote novo e criado
     assert(estoque.registrarEntrada("BP-1265", 10, Data(2026, 10, 20)).erro == Erro::ValidadeVencida);

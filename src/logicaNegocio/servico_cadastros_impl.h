@@ -17,7 +17,7 @@
  * @details Guarda ponteiros NAO-proprietarios para a Sessao e o Banco:
  *          o destrutor nao apaga nada.
  */
-class ServicoCadastrosBody : public Body {
+class LOGICA_API ServicoCadastrosBody : public Body {
 public:
     ServicoCadastrosBody();
     ServicoCadastrosBody(const Sessao& sessao, Banco& banco);
@@ -37,7 +37,7 @@ private:
  * @details Copiar o servico compartilha o corpo (mesma sessao e mesmo banco).
  * 
  */
-class ServicoCadastrosImpl : public ServicoCadastros, public Handle<ServicoCadastrosBody> {
+class LOGICA_API ServicoCadastrosImpl : public ServicoCadastros, public Handle<ServicoCadastrosBody> {
 public:
     ServicoCadastrosImpl();
     ServicoCadastrosImpl(const Sessao& sessao, Banco& banco);

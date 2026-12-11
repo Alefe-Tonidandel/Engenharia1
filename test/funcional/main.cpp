@@ -2,9 +2,9 @@
 #define MAIN_FUNCIONAL_TESTS
 #include <iostream>
 #include "funcional_tests.h"
-#include "../../src/banco.h"
-#include "../../src/servico_cadastros.h"
-#include "../../src/servico_estoque.h"
+#include "banco.h"
+#include "servico_cadastros.h"
+#include "servico_estoque.h"
 
 int main() {
     std::cout << "Testes funcionais\n";

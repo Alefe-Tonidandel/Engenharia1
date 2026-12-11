@@ -13,7 +13,7 @@
 /**
  * @brief Corpo da venda: guarda os dados do registro
  */
-class VendaBody : public Body {
+class LOGICA_API VendaBody : public Body {
 public:
     VendaBody();
     VendaBody(int id, int idUnidade, const std::string& codigoProduto,
@@ -42,7 +42,7 @@ private:
  * @brief Implementação concreta de venda (handle de VendaBody)
  * 
  */
-class VendaImpl : public Venda, public Handle<VendaBody> {
+class LOGICA_API VendaImpl : public Venda, public Handle<VendaBody> {
     public:
         VendaImpl();
         /**

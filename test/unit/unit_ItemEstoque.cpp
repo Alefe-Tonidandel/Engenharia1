@@ -1,6 +1,6 @@
 #include <cassert>
 #include "unit_ItemEstoque.h"
-#include "../../src/item_estoque.h"
+#include "item_estoque.h"
 
 void unit_ItemEstoque_construtor(void){
     ItemEstoque vazio;

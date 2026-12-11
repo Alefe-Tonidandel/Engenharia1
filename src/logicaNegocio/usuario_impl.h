@@ -12,7 +12,7 @@
 /**
  * @brief Corpo do usuario: guarda os dados
  */
-class UsuarioBody : public Body {
+class LOGICA_API UsuarioBody : public Body {
 public:
     UsuarioBody();
     UsuarioBody(int id, const std::string& nome, Perfil perfil, int idUnidade);
@@ -35,7 +35,7 @@ private:
  * @details Implementa a interface Usuario delegando para o corpo.
  *          Copias compartilham o mesmo corpo.
  */
-class UsuarioImpl : public Usuario, public Handle<UsuarioBody> { 
+class LOGICA_API UsuarioImpl : public Usuario, public Handle<UsuarioBody> { 
     public:
         UsuarioImpl();
         /**

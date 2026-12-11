@@ -1,29 +1,19 @@
 /**
  * @file item_estoque.h
- * @brief Declaracao da struct FiltroEstoque e das classes ItemEstoque (handle) e
- *        ItemEstoqueBody (corpo), usadas na consulta de estoque
+ * @brief Declaracao das classes ItemEstoque (handle) e ItemEstoqueBody (corpo),
+ *        linhas do resultado da consulta de estoque
  */
 #ifndef ITEM_ESTOQUE_H
 #define ITEM_ESTOQUE_H
 
-#include <optional>
 #include <string>
 #include "data.h"
 #include "handle_body.h"
 
 /**
- * @brief Filtro da consulta de estoque
- * @details Qual unidade e qual categoria deve ser feita a consulta
- */
-struct FiltroEstoque {
-    std::optional<int> idUnidade;
-    std::string categoria;
-};
-
-/**
  * @brief Corpo de ItemEstoque: guarda os dados da linha da consulta
  */
-class ItemEstoqueBody : public Body {
+class LOGICA_API ItemEstoqueBody : public Body {
 public:
     ItemEstoqueBody();
     ItemEstoqueBody(const std::string& codigoProduto, const std::string& nome,
@@ -54,7 +44,7 @@ private:
  * @brief Situacao do estoque de algum produto (handle de ItemEstoqueBody)
  * 
  */
-class ItemEstoque : public Handle<ItemEstoqueBody> {
+class LOGICA_API ItemEstoque : public Handle<ItemEstoqueBody> {
 public:
     ItemEstoque();
     /**

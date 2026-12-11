@@ -25,16 +25,17 @@
 #ifndef HANDLE_BODY_H
 #define HANDLE_BODY_H
 
-#ifndef DEBUGING
-#define DEBUGING
-#endif
+#include "logica_global.h"
 
+// Os contadores de debug so existem quando DEBUGING esta definido. Quem liga
+// e o CMake (opcao BOMPRECO_CONTADORES_HANDLE), igual para todos os
+// componentes; antes este header forcava DEBUGING sempre, ate em producao.
 #ifdef DEBUGING
-// definidos em handle_body.cpp (biblioteca liblogicaNegocio)
-extern int numHandleCreated;  ///< handles criados (qualquer construtor)
-extern int numHandleDeleted;  ///< handles destruidos
-extern int numBodyCreated;    ///< corpos criados
-extern int numBodyDeleted;    ///< corpos destruidos (refCount chegou a zero)
+// definidos em handle_body.cpp e exportados pela DLL logicaNegocio
+extern LOGICA_API int numHandleCreated;  ///< handles criados (qualquer construtor)
+extern LOGICA_API int numHandleDeleted;  ///< handles destruidos
+extern LOGICA_API int numBodyCreated;    ///< corpos criados
+extern LOGICA_API int numBodyDeleted;    ///< corpos destruidos (refCount chegou a zero)
 #endif
 
 /**

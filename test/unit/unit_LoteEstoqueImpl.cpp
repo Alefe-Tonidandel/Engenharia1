@@ -5,7 +5,7 @@
  */
 #include <cassert>
 #include "unit_LoteEstoqueImpl.h"
-#include "../../src/lote_impl.h"
+#include "lote_impl.h"
 
 // usamos lotes da unidade 1 do cenario da sprint2 tab4 - todos deram entrada em 26/10/2026
 void unit_LoteEstoqueImpl_construtor(void) {

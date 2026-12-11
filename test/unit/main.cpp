@@ -15,6 +15,7 @@
 #include "unit_Resultado.h"
 #include "unit_FabricaImpl.h"
 #include "unit_HandleBody.h"
+#include "unit_RegrasEstoque.h"
 
 int main() {
     std::cout << "Testes unitarios\n";
@@ -27,6 +28,7 @@ int main() {
     run_unit_tests_BancoImpl();
     run_unit_tests_ServicoCadastrosImpl();
     run_unit_tests_ServicoEstoqueImpl();
+    run_unit_tests_RegrasEstoque();
     run_unit_tests_Dinheiro();
     run_unit_tests_Data();
     run_unit_tests_Relogio();

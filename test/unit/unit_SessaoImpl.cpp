@@ -5,7 +5,7 @@
  */
 #include "unit_SessaoImpl.h"
 #include <cassert>
-#include "../../src/sessao_impl.h"
+#include "sessao_impl.h"
 
 
 void unit_SessaoImpl_construtor(void){

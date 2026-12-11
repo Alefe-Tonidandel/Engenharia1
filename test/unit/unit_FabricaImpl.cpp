@@ -4,12 +4,12 @@
  */
 #include <cassert>
 #include "unit_FabricaImpl.h"
-#include "../../src/fabrica_impl.h"
-#include "../../src/banco_impl.h"
-#include "../../src/usuario_impl.h"
-#include "../../src/sessao_impl.h"
-#include "../../src/servico_cadastros_impl.h"
-#include "../../src/servico_estoque_impl.h"
+#include "fabrica_impl.h"
+#include "banco_impl.h"
+#include "usuario_impl.h"
+#include "sessao_impl.h"
+#include "servico_cadastros_impl.h"
+#include "servico_estoque_impl.h"
 
 void unit_FabricaImpl_construtor(void){
     FabricaImpl f;

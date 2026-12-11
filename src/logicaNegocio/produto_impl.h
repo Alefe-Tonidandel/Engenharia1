@@ -14,7 +14,7 @@
 /**
  * @brief Corpo do produto: guarda os dados e a regra de preco
  */
-class ProdutoBody : public Body {
+class LOGICA_API ProdutoBody : public Body {
 public:
     ProdutoBody();
     ProdutoBody(const std::string& codigo, const std::string& nome,
@@ -42,7 +42,7 @@ private:
  * @details Copias compartilham o corpo: um setPreco feito numa copia
  *          aparece em todas.
  */
-class ProdutoImpl : public Produto, public Handle<ProdutoBody> {
+class LOGICA_API ProdutoImpl : public Produto, public Handle<ProdutoBody> {
     public:
         ProdutoImpl(); ///<prod vazio
         /**

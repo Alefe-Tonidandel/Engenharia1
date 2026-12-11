@@ -1,3 +1,7 @@
 *.o
 *.exe
 bin/*
+build/
+build-*/
+docs/
+CMakeLists.txt.user

@@ -13,13 +13,14 @@
 #include "lote_impl.h"
 #include "venda_impl.h"
 #include "handle_body.h"
+#include "dados_global.h"
 
 /**
  * @brief Corpo do banco: guarda os dados em memoria
  * @details Guarda as classes concretas (alocadas com new) em vetores e devolve
  *          as interfaces. O corpo e dono desses objetos e os apaga no destrutor.
  */
-class BancoBody : public Body {
+class DADOS_API BancoBody : public Body {
 public:
     BancoBody();
     ~BancoBody();
@@ -37,9 +38,6 @@ public:
     LoteEstoque& lote(int i);
     const LoteEstoque& lote(int i) const;
     const LoteEstoque* buscarLote(int id) const;
-
-    int saldoValido(int idUnidade, const std::string& codigoProduto,
-                    const Data& hoje) const;
 
     const Venda& adicionarVenda(int idUnidade, const std::string& codigoProduto,
                                 int quantidade, const Dinheiro& valorTotal,
@@ -65,7 +63,7 @@ private:
  * @details Copias do BancoImpl compartilham o mesmo banco (o mesmo corpo).
  *          Os servicos recebem um Banco e trabalham em cima dele.
  */
-class BancoImpl : public Banco, public Handle<BancoBody> {
+class DADOS_API BancoImpl : public Banco, public Handle<BancoBody> {
 public:
     BancoImpl();
     BancoImpl(const BancoImpl& o);
@@ -86,10 +84,6 @@ public:
     LoteEstoque& lote(int i) override;
     const LoteEstoque& lote (int i) const override;
     const LoteEstoque* buscarLote(int id) const override;
-
-    int saldoValido(int idUnidade, const std::string& codigoProduto,
-                    const Data& hoje) const override;
-
 
     const Venda& adicionarVenda(int idUnidade, const std::string& codigoProduto,
                          int quantidade, const Dinheiro& valorTotal,

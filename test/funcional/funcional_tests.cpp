@@ -1,10 +1,11 @@
 #include <cassert>
 #include <iostream>
 #include "funcional_tests.h"
-#include "../../src/banco_impl.h"
-#include "../../src/servico_cadastros_impl.h"
-#include "../../src/servico_estoque_impl.h"
-#include "../../src/sessao_impl.h"
+#include "banco_impl.h"
+#include "servico_cadastros_impl.h"
+#include "servico_estoque_impl.h"
+#include "sessao_impl.h"
+#include "regras_estoque.h"
 
 // ---- apoio: monta o catalogo da Tabela 3 do Sprint 2 ----
 static void montarCatalogo(Banco& banco) {
@@ -104,14 +105,14 @@ void entradaFuncionalTest() {
     Resultado<const LoteEstoque*> l1 = estoque.registrarEntrada("BP-1265", 30, Data(2026, 10, 30));
     assert(l1.ok() && l1.valor->id() == 1 && l1.valor->saldo() == 30);
     assert(l1.valor->idUnidade() == 1);                     // unidade vem da sessao
-    assert(banco.saldoValido(1, "BP-1265", Relogio::hoje()) == 30);
+    assert(RegrasEstoque::saldoValido(banco, 1, "BP-1265", Relogio::hoje()) == 30);
 
     Resultado<const LoteEstoque*> l2 = estoque.registrarEntrada("BP-1265", 50, Data(2026, 11, 5));
     assert(l2.ok() && l2.valor->id() == 2);
-    assert(banco.saldoValido(1, "BP-1265", Relogio::hoje()) == 80);   // 2 lotes
+    assert(RegrasEstoque::saldoValido(banco, 1, "BP-1265", Relogio::hoje()) == 80);   // 2 lotes
 
     Resultado<const LoteEstoque*> l4 = estoque.registrarEntrada("BP-0720", 40, Data(2026, 12, 15));
-    assert(l4.ok() && banco.saldoValido(1, "BP-0720", Relogio::hoje()) == 40);
+    assert(l4.ok() && RegrasEstoque::saldoValido(banco, 1, "BP-0720", Relogio::hoje()) == 40);
 
     // entradas recusadas: nenhum lote novo
     int antes = banco.quantidadeLotes();

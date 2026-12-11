@@ -3,11 +3,27 @@
 
 Sistema de controle de estoque e vendas por lote da rede Bom-Preco.
 
-@section arquitetura Arquitetura
+@section arquitetura Arquitetura (Sprint 10)
 
-- <b>logicaNegocio</b> (liblogicaNegocio.so): entidades, tipos de valor e servicos;
-- <b>dataAccess</b> (libdataAccess.so): o repositorio (BancoImpl);
-- <b>app</b>: a main e a fabrica (FabricaImpl), que cria os objetos e injeta o banco nos servicos.
+O sistema e dividido em tres camadas, cada uma numa biblioteca dinamica,
+mais o executavel que as monta:
+
+| Componente | Pasta | Conteudo | Depende de |
+|---|---|---|---|
+| <b>logicaNegocio.dll</b> | src/logicaNegocio | interfaces, entidades, tipos de valor, servicos e regras (RegrasEstoque) | nada |
+| <b>acessoDados.dll</b>   | src/acessoDados   | implementacoes da interface Banco (BancoImpl) | logicaNegocio |
+| <b>apresentacao.dll</b>  | src/apresentacao  | telas Qt feitas no Qt Designer (arquivos .ui da pasta ui) | logicaNegocio, Qt Widgets |
+| <b>bompreco.exe</b>      | src/app           | main e a fabrica concreta (FabricaImpl, biblioteca estatica composicao) | as tres |
+
+A apresentacao nunca conhece o acesso a dados: as telas recebem as
+interfaces dos servicos por injecao no construtor, e os servicos recebem a
+interface Banco. Quem cria os objetos concretos e injeta uns nos outros e so o
+main.cpp (composition root), pela Fabrica.
+
+Cada DLL tem um header de exportacao (logica_global.h, dados_global.h,
+apresentacao_global.h) com as macros LOGICA_API, DADOS_API e
+APRESENTACAO_API (dllexport ao compilar a propria DLL, dllimport para quem a
+usa). O build e feito com CMake (Qt 6 / MinGW no Windows).
 
 Todas as entidades, o banco e os servicos tem uma interface (classe abstrata)
 separada da classe concreta (sufixo Impl).

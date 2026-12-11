@@ -2,10 +2,18 @@ name: CI
 on: [push, pull_request]
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Compilar e rodar os testes
+      - name: Instalar Qt 6, CMake e Ninja
         run: |
-          mkdir -p bin
-          make test
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev libgl1-mesa-dev
+      - name: Configurar
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+      - name: Compilar
+        run: cmake --build build
+      - name: Rodar os testes
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure

@@ -70,18 +70,6 @@ const LoteEstoque* BancoBody::buscarLote(int id) const {
     return nullptr;
 }
 
-int BancoBody::saldoValido(int idUnidade, const std::string& codigoProduto,
-                           const Data& hoje) const {
-    int total = 0;
-    for (size_t i = 0; i < lotes_.size(); ++i) {
-        const LoteEstoque& l = *lotes_[i];
-        if (l.idUnidade() == idUnidade && l.codigoProduto() == codigoProduto
-            && !l.vencido(hoje))
-            total += l.saldo();
-    }
-    return total;
-}
-
 const Venda& BancoBody::adicionarVenda(int idUnidade, const std::string& codigoProduto,
                                        int quantidade, const Dinheiro& valorTotal,
                                        const Data& data, int idUsuario) {
@@ -125,11 +113,6 @@ int BancoImpl::quantidadeLotes() const { return corpo().quantidadeLotes(); }
 LoteEstoque& BancoImpl::lote(int i) { return pImpl_->lote(i); }
 const LoteEstoque& BancoImpl::lote(int i) const { return corpo().lote(i); }
 const LoteEstoque* BancoImpl::buscarLote(int id) const { return corpo().buscarLote(id); }
-
-int BancoImpl::saldoValido(int idUnidade, const std::string& codigoProduto,
-                           const Data& hoje) const {
-    return corpo().saldoValido(idUnidade, codigoProduto, hoje);
-}
 
 const Venda& BancoImpl::adicionarVenda(int idUnidade, const std::string& codigoProduto,
                                        int quantidade, const Dinheiro& valorTotal,

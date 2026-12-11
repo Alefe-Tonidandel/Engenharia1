@@ -12,7 +12,7 @@
 /**
  * @brief Corpo da Data: guarda ano, mes e dia
  */
-class DataBody : public Body {
+class LOGICA_API DataBody : public Body {
 public:
     DataBody();                              // 01/01/1970
     DataBody(int ano, int mes, int dia);
@@ -33,7 +33,7 @@ private:
  * @details A data e imutavel, entao compartilhar o corpo entre copias
  *          nao muda o comportamento observado.
  */
-class Data : public Handle<DataBody> {
+class LOGICA_API Data : public Handle<DataBody> {
 public:
     Data();                              // 01/01/1970
     /**
@@ -55,7 +55,7 @@ public:
     bool operator==(const Data& o) const;
 };
 
-std::ostream& operator<<(std::ostream& os, const Data& d);   // dd/mm/aaaa
+LOGICA_API std::ostream& operator<<(std::ostream& os, const Data& d);   // dd/mm/aaaa
 
 /**
  * @brief Data de hoje 
@@ -63,7 +63,7 @@ std::ostream& operator<<(std::ostream& os, const Data& d);   // dd/mm/aaaa
  *          por isso nao usa Handle/Body.
  */
 //permite fixar as datas nos testes
- class Relogio {
+class LOGICA_API Relogio {
 public:
     static Data hoje();
     /**

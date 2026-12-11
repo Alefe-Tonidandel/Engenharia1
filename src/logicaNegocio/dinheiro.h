@@ -12,7 +12,7 @@
 /**
  * @brief Corpo do Dinheiro: guarda o valor em centavos
  */
-class DinheiroBody : public Body {
+class LOGICA_API DinheiroBody : public Body {
 public:
     DinheiroBody();                       // R$ 0,00
     explicit DinheiroBody(int64_t centavos);
@@ -29,7 +29,7 @@ private:
  * @details Usa inteiro para evitar erro de arredondamento do double.
  *          O valor e imutavel, entao as copias podem compartilhar o corpo.
  */
-class Dinheiro : public Handle<DinheiroBody> {
+class LOGICA_API Dinheiro : public Handle<DinheiroBody> {
 public:
     Dinheiro();                                   // R$ 0,00
     Dinheiro(const Dinheiro& o);
@@ -51,6 +51,6 @@ private:
     explicit Dinheiro(int64_t centavos);
 };
 
-std::ostream& operator<<(std::ostream& os, const Dinheiro& d);   // R$ 22,40
+LOGICA_API std::ostream& operator<<(std::ostream& os, const Dinheiro& d);   // R$ 22,40
 
 #endif

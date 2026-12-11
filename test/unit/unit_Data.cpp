@@ -1,6 +1,6 @@
 #include <cassert>
 #include "unit_Data.h"
-#include "../../src/data.h"
+#include "data.h"
 
 void unit_Data_construtor(void){
     Data padrao; 

@@ -13,7 +13,6 @@ void unit_BancoImpl_adicionarLote(void);
 void unit_BancoImpl_quantidadeLotes(void);
 void unit_BancoImpl_lote(void);
 void unit_BancoImpl_buscarLote(void);
-void unit_BancoImpl_saldoValido(void);
 void unit_BancoImpl_adicionarVenda(void);
 void unit_BancoImpl_quantidadeVendas(void);
 void unit_BancoImpl_venda(void);
