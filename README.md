@@ -14,6 +14,8 @@ src/apresentacao    telas Qt (ui/*.ui, Qt Designer)        -> apresentacao.dll
 src/app             main + fábrica concreta                -> bompreco.exe
 test/unit           testes unitários
 test/funcional      testes funcionais
+test/bdd            aceitação BDD: features/*.feature (Gherkin pt-BR) + passos em QTest
+test/gui            aceitação da interface com QTest (clica e digita nas telas)
 ```
 
 ## Compilar

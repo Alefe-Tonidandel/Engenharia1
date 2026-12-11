@@ -88,6 +88,29 @@ qualquer passo, nada e gravado e o identity map e recarregado. As gravacoes
 que falham viram ErroPersistencia na camada de dados e Erro::FalhaPersistencia
 nos servicos.
 
+@section testes Testes
+
+O CTest roda quatro suites (ctest --test-dir build):
+
+| Suite | Pasta | O que cobre |
+|---|---|---|
+| unitarios | test/unit | cada classe isolada (assert) |
+| funcionais | test/funcional | servicos com banco em memoria e SQLite |
+| bdd | test/bdd | aceitacao: cenarios Gherkin pt-BR (Dado/Quando/Entao) |
+| gui | test/gui | aceitacao da interface com QTest (mouse e teclado) |
+
+BDD: os arquivos test/bdd/features com extensao .feature sao a especificacao
+executavel (Funcionalidade, Contexto, Cenario, Dado, Quando, Entao). O
+motor_bdd le esses arquivos e liga cada passo a uma definicao por expressao
+regular (teste_bdd.cpp); cada cenario vira uma linha de um teste QTest
+orientado a dados, contra a aplicacao montada com FabricaSQLite em ":memory:".
+Passo sem definicao, ou que casa com mais de uma, reprova o cenario.
+
+GUI: teste_gui.cpp abre a JanelaPrincipal real, escolhe o usuario digitando
+em "Operando como", clica nas abas e botoes e digita nos campos (objectName
+dos .ui), e confere a tela e o que foi gravado no SQLite. Roda sem monitor
+com QT_QPA_PLATFORM=offscreen.
+
 @section handlebody Sprint 8 - Handle/Body (Bridge)
 
 Todas as classes concretas usam o template do idioma Handle/Body
