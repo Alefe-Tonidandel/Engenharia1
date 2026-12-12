@@ -29,20 +29,20 @@ Calculados por unidade e em um periodo escolhido
 
 ## Arquitetura
 O sistema é dividido em camadas, cada uma em uma biblioteca finamica e as dependendas apontam para a logica de negocio
-`aplicação.h` -> apresentacao.dll, telas QT(.ui)
-`interface_grafica.h` -> aplicacao.dll, fabricas (logicaNegocio.dll) + regras escolhidas(acessoDados.dll, sqlite)
+`aplicação.h` -> aplicacao.dll, telas QT(.ui)
+`interface_grafica.h` -> apresentacao.dll, fabricas (logicaNegocio.dll) 
 
 Nenhuma camada cria objetos de outra.
 Só interfaces fora das DLLs. Só incluem cabeçalhos de interface e as da lógica. Os diagramas do Doxygen mostram isso
 
-## Padões de projeto
-`Abstract Factory`-> 
-`Factory Method`
-`Singleton` 
-`Composite`
-`Data Mapper`
+## Padrões de projeto
+`Abstract Factory`-> A interface `fabrica` cria tudo que o sistema precisa. Os serviços de uma familia sempre usam o banco da mesma faimia, nada se mistura.
+`Factory Method` -> Cada dll tem suas funções criadoras, pra ninguem precisar incluir as classes concretas. No Doxygen das fabricas e dos testes funcionais só mostram interfaces.
+`Singleton` -> `conexaoBanco` é a unica conexão com o arquivo ´bompreco.db´
+`Composite` -> A consulta de estoque é uma arvore, quem usa trata todos os nívies do mesmo jeito.
+`Data Mapper` -> Uma classe que traduz entre os objetos do sistema e as linhas do banco
 `Inversão de controle` -> Os serviços perguntam a classe Regras e a aplicação escolhe 
-`Handle/Body` -> Classes que guardam estado e são copiadas
+`Handle/Body` -> Classe é dividida em 2: o handle (oq o codigo usa) e o body (onde ficam os dados). Usado nas classes que guardam estado e são copiadas
 
 ## Testes 
 `Unitários` -> cada classe concreta sozinha, no padrao unit_<classe>_<metodo>
@@ -54,7 +54,7 @@ Para rodar todos os testes: `QT_QPA_PLATFORM=offscreen ctest --test-dir build --
 
 
 ## Compilar
-Ubundo/WSL:
+```Ubundo/WSL:
 chmod +x rodar.sh    # só na primeira vez
 ./rodar.sh
 
@@ -68,7 +68,9 @@ set QT_QPA_PLATFORM=offscreen
 ctest --test-dir build --output-on-failure
 set QT_QPA_PLATFORM=
 build\bin\bompreco.exe
-
+```
 ## Documentação
+```
 doxygen Doxyfile 
 wslview docs/html/index.html 
+```
