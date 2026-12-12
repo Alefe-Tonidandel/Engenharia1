@@ -1,15 +1,77 @@
+/**
+ * @file funcional_tests.cpp
+ * @brief Testes funcionais: os cenarios da secao 4 do Sprint 2, de ponta a ponta
+ * @details Os testes so conhecem INTERFACES. Toda a montagem passa pela
+ *          Abstract Factory que a aplicacao.dll entrega (novaFabricaMemoria e
+ *          novaFabricaSQLite): o Banco, os Usuarios, as Sessoes e os servicos
+ *          sao criados pela fabrica e usados por Banco, Sessao, ServicoCadastros
+ *          e ServicoEstoque. Nenhuma classe concreta das camadas de logica e de
+ *          dados e incluida aqui.
+ */
 #include <cassert>
 #include <iostream>
+#include <memory>
+#include <string>
 #include "funcional_tests.h"
-#include "../../src/banco_impl.h"
-#include "../../src/servico_cadastros_impl.h"
-#include "../../src/servico_estoque_impl.h"
-#include "../../src/sessao_impl.h"
+#include "aplicacao.h"
 
-// ---- apoio: monta o catalogo da Tabela 3 do Sprint 2 ----
-static void montarCatalogo(Banco& banco) {
-    SessaoImpl gestor(UsuarioImpl(10, "Rafael Lima", Perfil::GestorRede, 0));
-    ServicoCadastrosImpl cad(gestor, banco);
+namespace {
+
+/**
+ * @brief Um usuario operando o sistema
+ * @details Usuario, sessao e servicos criados pela fabrica, como a
+ *          apresentacao faz quando alguem escolhe "Operando como".
+ */
+struct Operador {
+    std::unique_ptr<Usuario>          usuario;   ///< quem opera
+    std::unique_ptr<Sessao>           sessao;    ///< sessao do usuario
+    std::unique_ptr<ServicoCadastros> cadastros; ///< servico de cadastros da sessao
+    std::unique_ptr<ServicoEstoque>   estoque;   ///< servico de estoque da sessao
+
+    /**
+     * @brief Cria o usuario, a sessao e os servicos pela fabrica
+     * @param f       fabrica da familia em teste
+     * @param b       banco usado pelos servicos
+     * @param id      id do usuario
+     * @param nome    nome do usuario
+     * @param perfil  perfil de acesso
+     * @param unidade unidade do usuario (0 = rede)
+     */
+    Operador(Fabrica& f, Banco& b, int id, const std::string& nome, Perfil perfil, int unidade)
+        : usuario(f.criarUsuario(id, nome, perfil, unidade)),
+          sessao(f.criarSessao(*usuario)),
+          cadastros(f.criarServicoCadastros(*sessao, b)),
+          estoque(f.criarServicoEstoque(*sessao, b)) {}
+};
+
+/**
+ * @brief Soma os saldos dos lotes ainda validos de um produto numa unidade
+ * @details Feita so com as interfaces Banco e LoteEstoque, para conferir o
+ *          que os servicos gravaram.
+ * @param banco   banco consultado
+ * @param unidade unidade dos lotes
+ * @param codigo  codigo do produto
+ * @param hoje    data de referencia
+ * @return quantidade valida
+ */
+int saldoValido(const Banco& banco, int unidade, const std::string& codigo, const Data& hoje) {
+    int total = 0;
+    for (int i = 0; i < banco.quantidadeLotes(); ++i) {
+        const LoteEstoque& l = banco.lote(i);
+        if (l.idUnidade() == unidade && l.codigoProduto() == codigo && !l.vencido(hoje))
+            total += l.saldo();
+    }
+    return total;
+}
+
+/**
+ * @brief Monta o catalogo da Tabela 3 do Sprint 2 (pelo Gestor da Rede)
+ * @param fabrica fabrica da familia em teste
+ * @param banco   banco a preencher
+ */
+void montarCatalogo(Fabrica& fabrica, Banco& banco) {
+    Operador gestor(fabrica, banco, 10, "Rafael Lima", Perfil::GestorRede, 0);
+    ServicoCadastros& cad = *gestor.cadastros;
     DadosProduto d[] = {
         {"BP-1265", "Tomate italiano (kg)", "Hortifruti", Dinheiro::reais(8.40),  20},
         {"BP-0501", "Arroz branco 5 kg",    "Mercearia",  Dinheiro::reais(22.00), 40},
@@ -21,22 +83,30 @@ static void montarCatalogo(Banco& banco) {
     cad.definirPrecoPadrao("BP-0720", Dinheiro::reais(4.49));   // BP-0999 fica sem preco
 }
 
-// ---- apoio: lotes da Tabela 4 (unidade 1, entrada em 26/10/2026) ----
-static void montarLotes(Banco& banco) {
+/**
+ * @brief Registra os lotes da Tabela 4 (unidade 1, entrada em 26/10/2026)
+ * @param fabrica fabrica da familia em teste
+ * @param banco   banco a preencher
+ */
+void montarLotes(Fabrica& fabrica, Banco& banco) {
     Relogio::fixar(Data(2026, 10, 26));
-    SessaoImpl repo(UsuarioImpl(21, "Joana Reis", Perfil::RepositorEstoque, 1));
-    ServicoEstoqueImpl estoque(repo, banco);
+    Operador repo(fabrica, banco, 21, "Joana Reis", Perfil::RepositorEstoque, 1);
+    ServicoEstoque& estoque = *repo.estoque;
     estoque.registrarEntrada("BP-1265", 30, Data(2026, 10, 30));   // lote 1
     estoque.registrarEntrada("BP-1265", 50, Data(2026, 11, 5));    // lote 2
     estoque.registrarEntrada("BP-0501", 100, Data(2027, 3, 1));    // lote 3
     estoque.registrarEntrada("BP-0720", 40, Data(2026, 12, 15));   // lote 4
 }
 
+}  // namespace
+
 // ============ Funcional 1: Gestor da Rede ============
 void cadastroFuncionalTest() {
-    BancoImpl banco;
-    SessaoImpl gestor(UsuarioImpl(10, "Rafael Lima", Perfil::GestorRede, 0));
-    ServicoCadastrosImpl cad(gestor, banco);
+    std::unique_ptr<Fabrica> fabrica(novaFabricaMemoria());
+    std::unique_ptr<Banco> b(fabrica->criarBanco());
+    Banco& banco = *b;
+    Operador gestor(*fabrica, banco, 10, "Rafael Lima", Perfil::GestorRede, 0);
+    ServicoCadastros& cad = *gestor.cadastros;
 
     // cadastrar: produto entra sem preco
     DadosProduto tomate = {"BP-1265", "Tomate italiano (kg)", "Hortifruti",
@@ -56,8 +126,8 @@ void cadastroFuncionalTest() {
     assert(cad.cadastrarProduto(minNeg).erro == Erro::QuantidadeInvalida);
     assert(banco.buscarProduto("BP-7") == nullptr);    // nada foi criado
 
-    SessaoImpl op(UsuarioImpl(31, "Pedro Alves", Perfil::OperadorCaixa, 1));
-    ServicoCadastrosImpl cadOp(op, banco);
+    Operador op(*fabrica, banco, 31, "Pedro Alves", Perfil::OperadorCaixa, 1);
+    ServicoCadastros& cadOp = *op.cadastros;
     assert(cadOp.cadastrarProduto(tomate).erro == Erro::AcessoNegado);
 
     // preco padrao
@@ -79,7 +149,7 @@ void cadastroFuncionalTest() {
     assert(cad.definirPrecoPadrao("BP-1265", Dinheiro::reais(12.00)).ok());
     assert(banco.buscarProduto("BP-1265")->preco() == Dinheiro::reais(12.00));
 
-    ServicoEstoqueImpl estGestor(gestor, banco);
+    ServicoEstoque& estGestor = *gestor.estoque;
     FiltroEstoque fSemUnidade;
     assert(estGestor.consultarEstoque(fSemUnidade).erro == Erro::UnidadeNaoInformada);
     FiltroEstoque fUnidade1;
@@ -93,25 +163,27 @@ void cadastroFuncionalTest() {
 
 // ============ Funcional 2: Repositor de Estoque ============
 void entradaFuncionalTest() {
-    BancoImpl banco;
-    montarCatalogo(banco);
+    std::unique_ptr<Fabrica> fabrica(novaFabricaMemoria());
+    std::unique_ptr<Banco> b(fabrica->criarBanco());
+    Banco& banco = *b;
+    montarCatalogo(*fabrica, banco);
     Relogio::fixar(Data(2026, 10, 26));
 
-    SessaoImpl repo(UsuarioImpl(21, "Joana Reis", Perfil::RepositorEstoque, 1));
-    ServicoEstoqueImpl estoque(repo, banco);
+    Operador repo(*fabrica, banco, 21, "Joana Reis", Perfil::RepositorEstoque, 1);
+    ServicoEstoque& estoque = *repo.estoque;
 
     // lote 1 e lote 2 do mesmo produto
     Resultado<const LoteEstoque*> l1 = estoque.registrarEntrada("BP-1265", 30, Data(2026, 10, 30));
     assert(l1.ok() && l1.valor->id() == 1 && l1.valor->saldo() == 30);
     assert(l1.valor->idUnidade() == 1);                     // unidade vem da sessao
-    assert(banco.saldoValido(1, "BP-1265", Relogio::hoje()) == 30);
+    assert(saldoValido(banco, 1, "BP-1265", Relogio::hoje()) == 30);
 
     Resultado<const LoteEstoque*> l2 = estoque.registrarEntrada("BP-1265", 50, Data(2026, 11, 5));
     assert(l2.ok() && l2.valor->id() == 2);
-    assert(banco.saldoValido(1, "BP-1265", Relogio::hoje()) == 80);   // 2 lotes
+    assert(saldoValido(banco, 1, "BP-1265", Relogio::hoje()) == 80);   // 2 lotes
 
     Resultado<const LoteEstoque*> l4 = estoque.registrarEntrada("BP-0720", 40, Data(2026, 12, 15));
-    assert(l4.ok() && banco.saldoValido(1, "BP-0720", Relogio::hoje()) == 40);
+    assert(l4.ok() && saldoValido(banco, 1, "BP-0720", Relogio::hoje()) == 40);
 
     // entradas recusadas: nenhum lote novo
     int antes = banco.quantidadeLotes();
@@ -119,15 +191,14 @@ void entradaFuncionalTest() {
     assert(estoque.registrarEntrada("BP-1265", 0,  Data(2026, 11, 5)).erro  == Erro::QuantidadeInvalida);
     assert(estoque.registrarEntrada("BP-0000", 10, Data(2026, 11, 5)).erro  == Erro::NaoEncontrado);
 
-    SessaoImpl op(UsuarioImpl(31, "Pedro Alves", Perfil::OperadorCaixa, 1));
-    ServicoEstoqueImpl estOp(op, banco);
+    Operador op(*fabrica, banco, 31, "Pedro Alves", Perfil::OperadorCaixa, 1);
+    ServicoEstoque& estOp = *op.estoque;
     assert(estOp.registrarEntrada("BP-1265", 5, Data(2026, 12, 1)).erro == Erro::AcessoNegado);
     assert(banco.quantidadeLotes() == antes);
 
     // o Gerente da unidade tambem pode registrar entrada (na propria unidade)
-    SessaoImpl ger(UsuarioImpl(41, "Fernanda Alves", Perfil::GerenteUnidade, 1));
-    ServicoEstoqueImpl estGer(ger, banco);
-    assert(estGer.registrarEntrada("BP-0501", 100, Data(2027, 3, 1)).ok());
+    Operador ger(*fabrica, banco, 41, "Fernanda Alves", Perfil::GerenteUnidade, 1);
+    assert(ger.estoque->registrarEntrada("BP-0501", 100, Data(2027, 3, 1)).ok());
 
     FiltroEstoque fRepo;
     auto cRepo = estoque.consultarEstoque(fRepo);
@@ -148,12 +219,14 @@ void entradaFuncionalTest() {
 
 // ============ Funcional 3: Operador de Caixa ============
 void vendaFuncionalTest() {
-    BancoImpl banco;
-    montarCatalogo(banco);
-    montarLotes(banco);
+    std::unique_ptr<Fabrica> fabrica(novaFabricaMemoria());
+    std::unique_ptr<Banco> b(fabrica->criarBanco());
+    Banco& banco = *b;
+    montarCatalogo(*fabrica, banco);
+    montarLotes(*fabrica, banco);
 
-    SessaoImpl op(UsuarioImpl(31, "Pedro Alves", Perfil::OperadorCaixa, 1));
-    ServicoEstoqueImpl caixa(op, banco);
+    Operador op(*fabrica, banco, 31, "Pedro Alves", Perfil::OperadorCaixa, 1);
+    ServicoEstoque& caixa = *op.estoque;
 
     Relogio::fixar(Data(2026, 10, 28));
     Resultado<const Venda*> v1 = caixa.registrarVenda("BP-1265", 2);
@@ -181,13 +254,11 @@ void vendaFuncionalTest() {
     assert(caixa.registrarVenda("BP-0999", 1).erro == Erro::ProdutoSemPreco);
     assert(caixa.registrarVenda("BP-0000", 1).erro == Erro::NaoEncontrado);
 
-    SessaoImpl repo(UsuarioImpl(21, "Joana Reis", Perfil::RepositorEstoque, 1));
-    ServicoEstoqueImpl estRepo(repo, banco);
-    assert(estRepo.registrarVenda("BP-1265", 1).erro == Erro::AcessoNegado);
+    Operador repo(*fabrica, banco, 21, "Joana Reis", Perfil::RepositorEstoque, 1);
+    assert(repo.estoque->registrarVenda("BP-1265", 1).erro == Erro::AcessoNegado);
 
-    SessaoImpl op2(UsuarioImpl(32, "Lucas Melo", Perfil::OperadorCaixa, 2));
-    ServicoEstoqueImpl caixa2(op2, banco);
-    assert(caixa2.registrarVenda("BP-1265", 1).erro == Erro::EstoqueInsuficiente);
+    Operador op2(*fabrica, banco, 32, "Lucas Melo", Perfil::OperadorCaixa, 2);
+    assert(op2.estoque->registrarVenda("BP-1265", 1).erro == Erro::EstoqueInsuficiente);
     assert(banco.quantidadeVendas() == vendas);
 
     FiltroEstoque fVenda;
@@ -195,9 +266,8 @@ void vendaFuncionalTest() {
     fVenda.categoria = "Hortifruti";
     assert(caixa.consultarEstoque(fVenda).erro == Erro::AcessoNegado);
 
-    SessaoImpl gerVenda(UsuarioImpl(41, "Fernanda Alves", Perfil::GerenteUnidade, 1));
-    ServicoEstoqueImpl estGerVenda(gerVenda, banco);
-    auto cVendaGer = estGerVenda.consultarEstoque(fVenda);
+    Operador gerVenda(*fabrica, banco, 41, "Fernanda Alves", Perfil::GerenteUnidade, 1);
+    auto cVendaGer = gerVenda.estoque->consultarEstoque(fVenda);
     assert(cVendaGer.ok() && cVendaGer.valor.size() == 1);
     assert(cVendaGer.valor[0].quantidade() == 8);
     assert(cVendaGer.valor[0].quantidadeVencida() == 28);
@@ -205,4 +275,30 @@ void vendaFuncionalTest() {
     assert(cVendaGer.valor[0].validadeMaisProxima() == Data(2026, 11, 5));
 
     std::cout << "  vendaFuncionalTest OK\n";
+}
+
+// ============ Funcional 4: o mesmo fluxo sobre o SQLite (fabrica SQLite) ============
+void sqliteFuncionalTest() {
+    std::unique_ptr<Fabrica> fabrica(novaFabricaSQLite(":memory:"));
+    std::unique_ptr<Banco> banco(fabrica->criarBanco());
+    assert(popularDadosIniciais(*fabrica, *banco));
+
+    // sessao e servicos criados pela fabrica, como na aplicacao
+    std::unique_ptr<Sessao> gerente(fabrica->criarSessao(*banco->buscarUsuario(41)));
+    std::unique_ptr<ServicoEstoque> estoque(fabrica->criarServicoEstoque(*gerente, *banco));
+    Resultado<const Venda*> v = estoque->registrarVenda("BP-1265", 35);   // 30 do 1o lote + 5 do 2o
+    assert(v.ok() && v.valor->valorTotal() == Dinheiro::reais(392.00));
+    assert(estoque->registrarVenda("BP-0999", 1).erro == Erro::ProdutoSemPreco);
+
+    Resultado<std::shared_ptr<const ComponenteCatalogo> > arvore = estoque->consultarCatalogo(FiltroEstoque());
+    assert(arvore.ok() && arvore.valor->nome() == "Unidade 1");
+    assert(arvore.valor->quantidadeValida() == 45 + 100 + 40);
+
+    // o que esta gravado no SQLite: um Banco novo, criado pela fabrica, rele
+    // as tabelas pelos mappers (nao vem da memoria do primeiro)
+    std::unique_ptr<Banco> relido(fabrica->criarBanco());
+    assert(relido->quantidadeVendas() == 1);
+    assert(relido->buscarLote(1)->saldo() == 0 && relido->buscarLote(2)->saldo() == 45);
+
+    std::cout << "  sqliteFuncionalTest OK\n";
 }

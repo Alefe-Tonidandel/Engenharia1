@@ -9,19 +9,32 @@
 #include "tipos.h"
 
 /**
- * @brief Funcionario que usa o sistema
- * @details Cada usuario possui sua identificação e acessos diferentes dependendo da sua função
- * A implementação fica em UsuarioImpl
- * 
+ * @brief Dados para cadastrar um usuario no Banco
  */
-//sprint 6- usuario agr so tem a interface 
+struct DadosUsuario {
+    int         id;        ///< identificacao do usuario
+    std::string nome;      ///< nome completo
+    Perfil      perfil;    ///< funcao na rede
+    int         idUnidade; ///< unidade (0 = gestor da rede / administrador)
+};
+
+/**
+ * @brief Funcionario que usa o sistema
+ * @details O perfil define o que o usuario pode fazer (ver RegrasPadrao).
+ *          A implementacao fica em UsuarioImpl.
+ */
 class Usuario {
 public:
-    virtual ~Usuario(){} ///<Destrutor virtual
-    virtual int id() const = 0; ///<Identificacao do usuario 
-    virtual const std::string& nome() const = 0; ///<Nome do usuario
-    virtual Perfil perfil() const = 0; ///<Função do usuario
-    virtual int idUnidade() const = 0; ///Unidade (0 = nao vinculado - gestor da rede)
+    virtual ~Usuario() {} ///< destrutor virtual
+
+    /// @return id do usuario
+    virtual int id() const = 0;
+    /// @return nome do usuario
+    virtual const std::string& nome() const = 0;
+    /// @return funcao do usuario na rede
+    virtual Perfil perfil() const = 0;
+    /// @return unidade do usuario (0 = sem unidade: gestor da rede ou administrador)
+    virtual int idUnidade() const = 0;
 };
 
 #endif

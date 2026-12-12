@@ -1,3 +1,7 @@
+/**
+ * @file usuario_impl.cpp
+ * @brief Implementacao de UsuarioImpl e UsuarioBody
+ */
 #include "usuario_impl.h"
 
 // ---- UsuarioBody ----

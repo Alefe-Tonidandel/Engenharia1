@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TelaConsultaEstoque</class>
+ <widget class="QWidget" name="TelaConsultaEstoque">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>640</width>
+    <height>420</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Consulta de estoque</string>
+  </property>
+  <layout class="QVBoxLayout" name="layoutTela">
+   <item>
+    <layout class="QHBoxLayout" name="layoutFiltros">
+     <item>
+      <widget class="QLabel" name="lblUnidade">
+       <property name="text">
+        <string>Unidade:</string>
+       </property>
+       <property name="buddy">
+        <cstring>spnUnidade</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="spnUnidade">
+       <property name="minimum">
+        <number>1</number>
+       </property>
+       <property name="maximum">
+        <number>1000000</number>
+       </property>
+       <property name="value">
+        <number>1</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="lblCategoria">
+       <property name="text">
+        <string>Categoria:</string>
+       </property>
+       <property name="buddy">
+        <cstring>cmbCategoria</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="cmbCategoria">
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::AdjustToContents</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnConsultar">
+       <property name="text">
+        <string>Consultar</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTreeWidget" name="arvoreCatalogo">
+     <property name="alternatingRowColors">
+      <bool>true</bool>
+     </property>
+     <column>
+      <property name="text">
+       <string>Categoria / produto</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Código</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Válido</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Vencido</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Valor em estoque (custo)</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Abaixo do mínimo</string>
+      </property>
+     </column>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblMensagem">
+     <property name="text">
+      <string/>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

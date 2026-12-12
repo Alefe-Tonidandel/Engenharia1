@@ -25,16 +25,17 @@
 #ifndef HANDLE_BODY_H
 #define HANDLE_BODY_H
 
-#ifndef DEBUGING
-#define DEBUGING
-#endif
+#include "logica_global.h"
 
+// Os contadores de debug so existem quando DEBUGING esta definido. Quem liga
+// e o CMake (opcao BOMPRECO_CONTADORES_HANDLE), igual para todos os
+// componentes; antes este header forcava DEBUGING sempre, ate em producao.
 #ifdef DEBUGING
-// definidos em handle_body.cpp (biblioteca liblogicaNegocio)
-extern int numHandleCreated;  ///< handles criados (qualquer construtor)
-extern int numHandleDeleted;  ///< handles destruidos
-extern int numBodyCreated;    ///< corpos criados
-extern int numBodyDeleted;    ///< corpos destruidos (refCount chegou a zero)
+// definidos em handle_body.cpp e exportados pela DLL logicaNegocio
+extern LOGICA_API int numHandleCreated;  ///< handles criados (qualquer construtor)
+extern LOGICA_API int numHandleDeleted;  ///< handles destruidos
+extern LOGICA_API int numBodyCreated;    ///< corpos criados
+extern LOGICA_API int numBodyDeleted;    ///< corpos destruidos (refCount chegou a zero)
 #endif
 
 /**
@@ -61,7 +62,10 @@ public:
 #endif
     }
 
-    /// Construtor de copia: compartilha o corpo de hd
+    /**
+     * @brief Construtor de copia: compartilha o corpo de hd
+     * @param hd handle copiado
+     */
     Handle(const Handle& hd) : pImpl_(hd.pImpl_) {
         pImpl_->attach();
 #ifdef DEBUGING
@@ -69,7 +73,11 @@ public:
 #endif
     }
 
-    /// Atribuicao: passa a compartilhar o corpo de hd e solta o antigo
+    /**
+     * @brief Atribuicao: passa a compartilhar o corpo de hd e solta o antigo
+     * @param hd handle atribuido
+     * @return este handle
+     */
     Handle& operator=(const Handle& hd) {
         if (this != &hd) {
             hd.pImpl_->attach();
@@ -79,11 +87,14 @@ public:
         return *this;
     }
 
-    /// Quantos handles compartilham o corpo deste handle
+    /// @return quantos handles compartilham o corpo deste handle
     int refCount() const { return pImpl_->refCount(); }
 
 protected:
-    /// Cria o handle a partir de um corpo ja construido (com parametros)
+    /**
+     * @brief Cria o handle a partir de um corpo ja construido (com parametros)
+     * @param corpo corpo alocado com new; o handle passa a referencia-lo
+     */
     explicit Handle(T* corpo) : pImpl_(corpo) {
         pImpl_->attach();
 #ifdef DEBUGING
@@ -119,15 +130,17 @@ public:
         }
     }
 
-    /// Numero de referencias a este objeto
+    /// @return numero de referencias a este objeto
     int refCount() const { return refCount_; }
 
     /// Destrutor
     virtual ~Body() {}
 
 private:
-    Body(const Body&);            ///< copia nao permitida
-    Body& operator=(const Body&); ///< atribuicao nao permitida
+    Body(const Body&);            ///< copia nao permitida (nao implementada)
+    /// atribuicao nao permitida (nao implementada)
+    /// @return nada: nunca e chamada
+    Body& operator=(const Body&);
 
     int refCount_; ///< numero de handles que apontam para este corpo
 };

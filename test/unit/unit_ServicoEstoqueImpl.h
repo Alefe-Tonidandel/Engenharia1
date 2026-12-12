@@ -12,6 +12,8 @@ void unit_ServicoEstoqueImpl_destrutor(void);
 void unit_ServicoEstoqueImpl_registrarEntrada(void);
 void unit_ServicoEstoqueImpl_registrarVenda(void);
 void unit_ServicoEstoqueImpl_consultarEstoque(void);
+void unit_ServicoEstoqueImpl_consultarIndicadores(void);
+void unit_ServicoEstoqueImpl_podeVerIndicadores(void);
 void run_unit_tests_ServicoEstoqueImpl(void);
 
 #endif

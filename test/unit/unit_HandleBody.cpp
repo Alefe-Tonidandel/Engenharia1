@@ -16,13 +16,13 @@
 #include <string>
 #include <vector>
 #include "unit_HandleBody.h"
-#include "../../src/handle_body.h"
-#include "../../src/banco_impl.h"
-#include "../../src/sessao_impl.h"
-#include "../../src/servico_cadastros_impl.h"
-#include "../../src/servico_estoque_impl.h"
-#include "../../src/item_estoque.h"
-#include "../../src/fabrica_impl.h"
+#include "handle_body.h"
+#include "banco_impl.h"
+#include "sessao_impl.h"
+#include "servico_cadastros_impl.h"
+#include "servico_estoque_impl.h"
+#include "item_estoque.h"
+#include "fabrica_memoria.h"
 
 // ================= contadores =================
 struct Contagem {
@@ -221,7 +221,7 @@ void unit_HandleBody_classesConcretas(void) {
     SessaoImpl gestor(UsuarioImpl(10, "Rafael Lima", Perfil::GestorRede, 0));
     verificarHandle(ServicoCadastrosImpl(gestor, banco), ServicoCadastrosImpl());
     verificarHandle(ServicoEstoqueImpl(gestor, banco), ServicoEstoqueImpl());
-    verificarHandle(FabricaImpl(), FabricaImpl());
+    // as fabricas nao usam Handle/Body (nao tem estado para compartilhar)
 }
 
 void unit_HandleBody_compartilhamento(void) {
@@ -252,7 +252,7 @@ void unit_HandleBody_compartilhamento(void) {
     // o banco guarda um produto com corpo proprio: o catalogo nao muda
     // quando o objeto que foi passado para adicionarProduto e alterado
     ProdutoImpl arroz("BP-0501", "Arroz", "Mercearia", Dinheiro::reais(22.00), 40);
-    banco.adicionarProduto(arroz);
+    banco.carregarProduto(arroz);
     arroz.setPreco(Dinheiro::reais(26.90));
     assert(!banco.buscarProduto("BP-0501")->temPreco());
 }
@@ -300,7 +300,7 @@ void unit_HandleBody_fabrica(void) {
     Contagem antes = agora();
     {
         // usada pela interface Fabrica, como na main
-        Fabrica* fabrica = new FabricaImpl();
+        Fabrica* fabrica = new FabricaMemoria();
         Banco* banco = fabrica->criarBanco();
         Usuario* u = fabrica->criarUsuario(10, "Rafael Lima", Perfil::GestorRede, 0);
         Sessao* s = fabrica->criarSessao(*u);

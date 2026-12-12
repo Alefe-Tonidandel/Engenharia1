@@ -1,8 +1,8 @@
 #include <cassert>
 #include <sstream>
 #include "unit_tests.h"
-#include "../../src/data.h"
-#include "../../src/dinheiro.h"
+#include "data.h"
+#include "dinheiro.h"
 
 void unit_operator_saida_Data(void){
     std::ostringstream s1;

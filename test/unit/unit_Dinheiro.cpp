@@ -1,6 +1,6 @@
 #include <cassert>
 #include "unit_Dinheiro.h"
-#include "../../src/dinheiro.h"
+#include "dinheiro.h"
 
 void unit_Dinheiro_construtor(void){
     Dinheiro zero;

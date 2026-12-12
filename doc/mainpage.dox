@@ -3,14 +3,158 @@
 
 Sistema de controle de estoque e vendas por lote da rede Bom-Preco.
 
-@section arquitetura Arquitetura
+@section arquitetura Arquitetura (Sprint 10)
 
-- <b>logicaNegocio</b> (liblogicaNegocio.so): entidades, tipos de valor e servicos;
-- <b>dataAccess</b> (libdataAccess.so): o repositorio (BancoImpl);
-- <b>app</b>: a main e a fabrica (FabricaImpl), que cria os objetos e injeta o banco nos servicos.
+O sistema e dividido em camadas, cada uma numa biblioteca dinamica, mais o
+executavel que so monta as pecas:
+
+| Componente | Pasta | Conteudo | Depende de |
+|---|---|---|---|
+| <b>logicaNegocio.dll</b> | src/logicaNegocio | interfaces, entidades, tipos de valor, servicos e regras (RegrasEstoque) | nada |
+| <b>acessoDados.dll</b>   | src/acessoDados   | implementacoes da interface Banco (BancoImpl em memoria, BancoSQLite), Data Mappers e ConexaoBanco | logicaNegocio, Qt Sql |
+| <b>apresentacao.dll</b>  | src/apresentacao  | telas Qt feitas no Qt Designer (arquivos .ui da pasta ui) | logicaNegocio, Qt Widgets |
+| <b>aplicacao.dll</b>     | src/app           | fabricas concretas (FabricaMemoria, FabricaSQLite), regras escolhidas (RegrasAplicacao) e carga inicial. Publico so o cabecalho src/app/interface/aplicacao.h | logicaNegocio (interfaces), acessoDados (escondida) |
+| <b>bompreco.exe</b>      | src/app/main.cpp  | so inclui aplicacao.h e interface_grafica.h: pede a fabrica, cria o Banco e abre a janela | aplicacao, apresentacao |
+
+A apresentacao nunca conhece o acesso a dados: as telas recebem as
+interfaces dos servicos por injecao no construtor, e os servicos recebem a
+interface Banco. Os objetos concretos so sao criados dentro das DLLs, pelas
+fabricas.
+
+<b>So interfaces fora das DLLs.</b> O executavel e os testes funcionais, BDD
+e de GUI so incluem cabecalhos de interface: aplicacao.h (novaFabricaSQLite,
+novaFabricaMemoria, popularDadosIniciais), interface_grafica.h
+(novaJanelaPrincipal) e as interfaces da logica (Fabrica, Banco, Sessao,
+ServicoEstoque, ...) com os tipos de valor que elas usam (Data, Dinheiro,
+ItemEstoque, Indicadores). Os diagramas de include de main.cpp,
+funcional_tests.cpp, teste_bdd.cpp e teste_gui.cpp mostram isso. So os testes
+unitarios, que testam as classes concretas, incluem os *_impl.h.
+
+<b>Entrega.</b> <tt>cmake --install build --prefix entrega</tt> gera
+entrega/bin com o executavel e as DLLs (no Windows tambem as DLLs do Qt, pelo
+windeployqt). Essa pasta roda em outro computador sem o codigo-fonte.
+
+Cada DLL tem um header de exportacao (logica_global.h, dados_global.h,
+apresentacao_global.h, aplicacao_global.h) com as macros LOGICA_API,
+DADOS_API, APRESENTACAO_API e APLICACAO_API (dllexport ao compilar a propria DLL, dllimport para quem a
+usa). O build e feito com CMake (Qt 6 / MinGW no Windows).
 
 Todas as entidades, o banco e os servicos tem uma interface (classe abstrata)
 separada da classe concreta (sufixo Impl).
+
+@section gui Interface grafica (Qt Designer)
+
+As telas ficam em apresentacao.dll; o layout de cada uma e um arquivo .ui do
+Qt Designer (src/apresentacao/ui) e a classe C++ so liga os widgets aos
+servicos:
+
+| Tela | Caso de uso | Servico chamado |
+|---|---|---|
+| TelaCaixa | Operador de caixa registra vendas | ServicoEstoque::registrarVenda |
+| TelaEntradaEstoque | Repositor/gerente registra a entrada de lotes | ServicoEstoque::registrarEntrada |
+| TelaConsultaEstoque | Consulta do estoque em arvore (Composite), com a coluna Codigo e filtro de categoria por lista | ServicoEstoque::consultarCatalogo, ServicoCadastros::categorias |
+| TelaCadastroProduto | Gestor cadastra produtos (categoria escolhida numa lista, ou digitada se for nova) e define o preco padrao | ServicoCadastros |
+| TelaIndicadores | Gerente/gestor acompanha os KPIs da unidade | ServicoEstoque::consultarIndicadores |
+
+Nao ha login: na JanelaPrincipal o campo "Operando como" escolhe o usuario.
+O ControladorSessao recebe a Fabrica e o Banco (interfaces) e cria a Sessao e
+os servicos desse usuario. As abas aparecem conforme o servico responde
+(podeGerirCatalogo, podeRegistrarEntrada, podeRegistrarVenda,
+podeConsultarEstoque, podeVerIndicadores), entao as regras de perfil
+continuam so na logica.
+
+@section kpis Indicadores (KPIs)
+
+Os KPIs que a Especificacao de Requisitos define como objetivo do sistema
+(Tabela 1 do Projeto da API) sao calculados por
+ServicoEstoque::consultarIndicadores, para uma unidade e um periodo, e
+mostrados na aba Indicadores (TelaIndicadores):
+
+| KPI | Calculo |
+|---|---|
+| Taxa de ruptura | produtos sem estoque valido na unidade / total de produtos (hoje) |
+| Pereciveis vencidos | soma dos saldos dos lotes vencidos hoje (unidades e custo) |
+| Lucro e margem | valor das vendas do periodo - quantidade vendida x custo; margem = lucro / valor vendido |
+| Giro de estoque | custo do que foi vendido no periodo / valor medio do estoque (a custo) |
+
+O sistema nao guarda o estoque de cada dia, entao o estoque do inicio do
+periodo e estimado como o de hoje + o que foi vendido - o que entrou no
+periodo; o valor medio e a media entre ele e o de hoje. Veem os KPIs o
+Gerente da Unidade (so a propria) e o Gestor da Rede e o Administrador
+(informando a unidade), regra RegrasPadrao::podeVerIndicadores.
+
+@section padroes Padroes de projeto (Sprint 10)
+
+- <b>Singleton</b>: ConexaoBanco. Construtor privado, copia proibida e uma
+  unica instancia (instancia()), definida dentro de acessoDados.dll para ser
+  a mesma em todos os componentes.
+- <b>Abstract Factory</b>: a interface Fabrica cria a familia de objetos do
+  sistema; FabricaMemoria e FabricaSQLite sao as duas familias concretas.
+  As fabricas so conhecem INTERFACES: cada objeto vem de um <b>Factory
+  Method</b> do seu modulo, que devolve a interface e esconde a classe
+  concreta: novoUsuario() e novaSessao() (logicaNegocio, criadores_logica.h),
+  novoBancoEmMemoria() e novoBancoSQLite() (acessoDados, criadores_dados.h),
+  novoServicoCadastros() e novoServicoEstoque() (app, criadores_servicos.h,
+  onde as regras da aplicacao sao escolhidas). Assim, nos diagramas das
+  fabricas as setas apontam so para as interfaces.
+- <b>Composite</b>: ComponenteCatalogo, com CategoriaCatalogo (composto) e
+  ItemCatalogo (folha). ServicoEstoque::consultarCatalogo monta a arvore
+  unidade > categoria > subcategoria ("Mercearia/Graos") > produto, e os
+  totais (quantidade, valor a custo, abaixo do minimo) de cada no sao a soma
+  dos filhos.
+- <b>Lista de categorias</b>: ServicoCadastros::categorias junta as
+  categorias padrao da classe de regras (Regras::categoriasPadrao) com as que
+  ja existem nos produtos, em ordem e sem repetir. O cadastro e a consulta
+  usam essa lista, e a consulta mostra o codigo de cada produto
+  (ComponenteCatalogo::codigo) para o repositor dar entrada.
+- <b>Data Mapper</b>: MapperProduto, MapperLote, MapperVenda e MapperUsuario
+  traduzem entre as entidades e as tabelas. As entidades nao conhecem SQL.
+  BancoSQLite junta os mappers a um identity map (um BancoImpl): cada linha
+  vira um unico objeto e os ponteiros devolvidos continuam validos.
+
+@section ioc Inversao de controle em tempo de compilacao
+
+ServicoCadastrosGenerico e ServicoEstoqueGenerico sao templates que recebem
+uma classe de regras (regras_negocio.h). O servico implementa o fluxo do caso
+de uso e chama a classe de regras nos pontos de decisao: quem pode cadastrar,
+registrar entrada, vender e consultar, e em que ordem os lotes sao baixados.
+A aplicacao escolhe as regras em src/app/regras_aplicacao.h
+(typedef RegrasPadrao RegrasAplicacao) e a fabrica cria os servicos com elas.
+As regras padrao sao instanciadas explicitamente dentro de logicaNegocio.dll
+(extern template), entao continuam na camada de logica. Os testes
+(unit_Regras.cpp) compilam o mesmo servico com RegrasSaidaFIFO e com regras de
+acesso proprias e verificam que o comportamento muda.
+
+@section banco Banco de dados
+
+SQLite pelo modulo Qt Sql. O esquema esta documentado em ConexaoBanco. A venda
+(baixa dos lotes e registro) e gravada numa transacao: se o SQLite recusar
+qualquer passo, nada e gravado e o identity map e recarregado. As gravacoes
+que falham viram ErroPersistencia na camada de dados e Erro::FalhaPersistencia
+nos servicos.
+
+@section testes Testes
+
+O CTest roda quatro suites (ctest --test-dir build):
+
+| Suite | Pasta | O que cobre |
+|---|---|---|
+| unitarios | test/unit | cada classe isolada (assert) |
+| funcionais | test/funcional | servicos com banco em memoria e SQLite |
+| bdd | test/bdd | aceitacao: cenarios Gherkin pt-BR (Dado/Quando/Entao) |
+| gui | test/gui | aceitacao da interface com QTest (mouse e teclado) |
+
+BDD: os arquivos test/bdd/features com extensao .feature sao a especificacao
+executavel (Funcionalidade, Contexto, Cenario, Dado, Quando, Entao). O
+motor_bdd le esses arquivos e liga cada passo a uma definicao por expressao
+regular (teste_bdd.cpp); cada cenario vira uma linha de um teste QTest
+orientado a dados, contra a aplicacao montada com FabricaSQLite em ":memory:".
+Passo sem definicao, ou que casa com mais de uma, reprova o cenario.
+
+GUI: teste_gui.cpp abre a JanelaPrincipal real, escolhe o usuario digitando
+em "Operando como", clica nas abas e botoes e digita nos campos (objectName
+dos .ui), e confere a tela e o que foi gravado no SQLite. Roda sem monitor
+com QT_QPA_PLATFORM=offscreen.
 
 @section handlebody Sprint 8 - Handle/Body (Bridge)
 
@@ -22,14 +166,18 @@ foi dividida em duas:
 - <b>XxxImpl</b> (o handle; deriva da interface e de Handle<XxxBody>):
   implementa a interface so delegando para o corpo (pImpl_).
 
-A Fabrica segue o mesmo modelo: a interface abstrata Fabrica (Sprint 7)
-e implementada por FabricaImpl, que e o handle de FabricaBody.
+As fabricas NAO usam Handle/Body: FabricaMemoria nao tem estado (nao ha
+corpo para compartilhar) e a FabricaSQLite so guarda o caminho do arquivo;
+o banco de dados fica aberto enquanto existir alguma FabricaSQLite (a ultima
+a ser destruida o fecha). Assim as duas so derivam da interface Fabrica.
 O BancoBody guarda os objetos por ponteiro (correcao da Sprint 7), entao
 as referencias devolvidas pelo banco continuam validas quando ele cresce.
 
 Classes com Handle/Body: UsuarioImpl, SessaoImpl, ProdutoImpl,
-LoteEstoqueImpl, VendaImpl, BancoImpl, ServicoCadastrosImpl,
-ServicoEstoqueImpl, FabricaImpl, Data, Dinheiro, ItemEstoque.
+LoteEstoqueImpl, VendaImpl, BancoImpl, BancoSQLite, ServicoCadastrosGenerico,
+ServicoEstoqueGenerico, Data, Dinheiro, ItemEstoque. Ficaram de fora, alem
+das citadas abaixo: as fabricas (ver acima), ConexaoBanco (Singleton, nao pode ser copiado), os Data
+Mappers (sem estado) e os nos do Composite (dono unico, nunca copiados).
 Relogio so tem membros estaticos e nao pode ser instanciado, e Resultado,
 DadosProduto e FiltroEstoque sao structs de dados, por isso ficaram de fora.
 

@@ -5,12 +5,16 @@
  * Usa os cenarios 4.1 (cadastrar produto padrao) e 4.2 (definir preco padrao)
  * da Sprint 2. O Gestor da Rede e Rafael Lima; o Operador e Pedro Alves.
  */
+#include <algorithm>
 #include <cassert>
+#include <string>
+#include <vector>
+#include "regras_negocio.h"
 #include "unit_ServicoCadastrosImpl.h"
-#include "../../src/servico_cadastros_impl.h"
-#include "../../src/banco_impl.h"
-#include "../../src/sessao_impl.h"
-#include "../../src/usuario_impl.h"
+#include "servico_cadastros_impl.h"
+#include "banco_impl.h"
+#include "sessao_impl.h"
+#include "usuario_impl.h"
 
 static DadosProduto dadosTomate() {
     DadosProduto d = {"BP-1265", "Tomate italiano (kg)", "Hortifruti", Dinheiro::reais(8.40), 20};
@@ -118,6 +122,26 @@ void unit_ServicoCadastrosImpl_definirPrecoPadrao(void){
            == Erro::NaoEncontrado);
 }
 
+void unit_ServicoCadastrosImpl_categorias(void){
+    BancoImpl banco;
+    SessaoImpl gestor(UsuarioImpl(10, "Rafael Lima", Perfil::GestorRede, 0));
+    ServicoCadastrosImpl cadastros(gestor, banco);
+
+    // sem produtos: so as categorias padrao, em ordem
+    std::vector<std::string> c = cadastros.categorias();
+    assert(c == RegrasPadrao::categoriasPadrao());
+    assert(std::is_sorted(c.begin(), c.end()));
+
+    // categoria nova entra na lista; repetida nao duplica
+    DadosProduto sabao = {"BP-3001", "Sabao em po 1 kg", "Limpeza/Roupas", Dinheiro::reais(9.00), 10};
+    cadastros.cadastrarProduto(sabao);
+    cadastros.cadastrarProduto(dadosTomate());          // Hortifruti ja e padrao
+    c = cadastros.categorias();
+    assert(std::count(c.begin(), c.end(), "Limpeza/Roupas") == 1);
+    assert(std::count(c.begin(), c.end(), "Hortifruti") == 1);
+    assert(std::is_sorted(c.begin(), c.end()));
+}
+
 void run_unit_tests_ServicoCadastrosImpl(void){
     unit_ServicoCadastrosImpl_construtor();
     unit_ServicoCadastrosImpl_copyConstrutor();
@@ -125,4 +149,5 @@ void run_unit_tests_ServicoCadastrosImpl(void){
     unit_ServicoCadastrosImpl_destrutor();
     unit_ServicoCadastrosImpl_cadastrarProduto();
     unit_ServicoCadastrosImpl_definirPrecoPadrao();
+    unit_ServicoCadastrosImpl_categorias();
 }

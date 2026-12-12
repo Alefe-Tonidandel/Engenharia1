@@ -1,6 +1,6 @@
 #include <cassert>
 #include "unit_VendaImpl.h"
-#include "../../src/venda_impl.h"
+#include "venda_impl.h"
 
 
 void unit_VendaImpl_construtor(void){

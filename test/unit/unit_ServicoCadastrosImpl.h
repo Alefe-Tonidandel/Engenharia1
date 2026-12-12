@@ -11,6 +11,7 @@ void unit_ServicoCadastrosImpl_operatorAtribuicao(void);
 void unit_ServicoCadastrosImpl_destrutor(void);
 void unit_ServicoCadastrosImpl_cadastrarProduto(void);
 void unit_ServicoCadastrosImpl_definirPrecoPadrao(void);
+void unit_ServicoCadastrosImpl_categorias(void);
 void run_unit_tests_ServicoCadastrosImpl(void);
 
 #endif

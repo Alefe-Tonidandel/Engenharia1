@@ -7,11 +7,13 @@
  * Rafael Lima (Gestor da Rede).
  */
 #include <cassert>
+#include <cmath>
 #include "unit_ServicoEstoqueImpl.h"
-#include "../../src/servico_estoque_impl.h"
-#include "../../src/banco_impl.h"
-#include "../../src/sessao_impl.h"
-#include "../../src/usuario_impl.h"
+#include "servico_estoque_impl.h"
+#include "banco_impl.h"
+#include "sessao_impl.h"
+#include "regras_estoque.h"
+#include "usuario_impl.h"
 
 // Catalogo da Tabela 3 ja com os precos
 static void montarCatalogo(BancoImpl& banco) {
@@ -22,10 +24,10 @@ static void montarCatalogo(BancoImpl& banco) {
     ProdutoImpl leite("BP-0720", "Leite integral 1 L", "Laticinios", Dinheiro::reais(3.60), 60);
     leite.setPreco(Dinheiro::reais(4.49));
     ProdutoImpl feijao("BP-0999", "Feijao preto 1 kg", "Mercearia", Dinheiro::reais(6.80), 30);
-    banco.adicionarProduto(tomate);
-    banco.adicionarProduto(arroz);
-    banco.adicionarProduto(leite);
-    banco.adicionarProduto(feijao);                   // sem preco
+    banco.carregarProduto(tomate);
+    banco.carregarProduto(arroz);
+    banco.carregarProduto(leite);
+    banco.carregarProduto(feijao);                   // sem preco
 }
 
 // Lotes da Tabela 4 (entrada em 26/10/2026, unidade 1)
@@ -96,7 +98,7 @@ void unit_ServicoEstoqueImpl_registrarEntrada(void){
 
     // ok: outro lote do mesmo produto -> BP-1265 com 80 em 2 lotes
     assert(estoque.registrarEntrada("BP-1265", 50, Data(2026, 11, 5)).ok());
-    assert(banco.saldoValido(1, "BP-1265", Data(2026, 10, 26)) == 80);
+    assert(RegrasEstoque::saldoValido(banco, 1, "BP-1265", Data(2026, 10, 26)) == 80);
 
     // erros: nenhum lote novo e criado
     assert(estoque.registrarEntrada("BP-1265", 10, Data(2026, 10, 20)).erro == Erro::ValidadeVencida);
@@ -204,6 +206,87 @@ void unit_ServicoEstoqueImpl_consultarEstoque(void){
     assert(caixa.consultarEstoque(semUnidade).erro == Erro::AcessoNegado);
 }
 
+// periodo de outubro de 2026, do dia d1 ao dia d2
+static FiltroIndicadores periodo(int d1, int d2) {
+    FiltroIndicadores f;
+    f.inicio = Data(2026, 10, d1);
+    f.fim = Data(2026, 10, d2);
+    return f;
+}
+
+static bool quase(double a, double b) { return std::fabs(a - b) < 1e-9; }
+
+void unit_ServicoEstoqueImpl_consultarIndicadores(void){
+    BancoImpl banco;
+    montarCatalogo(banco);
+    montarLotes(banco);
+    // vendas do cenario 4.4: 2 em 28/10 (lote 1) e 2 + 40 em 31/10 (lote 2)
+    SessaoImpl op(UsuarioImpl(31, "Pedro Alves", Perfil::OperadorCaixa, 1));
+    ServicoEstoqueImpl caixa(op, banco);
+    Relogio::fixar(Data(2026, 10, 28));
+    assert(caixa.registrarVenda("BP-1265", 2).ok());
+    Relogio::fixar(Data(2026, 10, 31));
+    assert(caixa.registrarVenda("BP-1265", 2).ok());
+    assert(caixa.registrarVenda("BP-1265", 40).ok());
+
+    SessaoImpl ger(UsuarioImpl(41, "Fernanda Alves", Perfil::GerenteUnidade, 1));
+    ServicoEstoqueImpl gerente(ger, banco);
+    Resultado<Indicadores> r = gerente.consultarIndicadores(periodo(26, 31));
+    assert(r.ok());
+    const Indicadores& k = r.valor;
+    assert(k.totalProdutos() == 4 && k.produtosEmRuptura() == 1);    // so o feijao
+    assert(quase(k.taxaRuptura(), 0.25));
+    assert(k.quantidadeVencida() == 28);                             // sobra do lote 1
+    assert(k.valorVencido() == Dinheiro::reais(235.20));             // 28 x 8,40
+    assert(k.valorVendido() == Dinheiro::reais(492.80));             // 44 x 11,20
+    assert(k.custoVendido() == Dinheiro::reais(369.60));             // 44 x 8,40
+    assert(k.lucro() == Dinheiro::reais(123.20));
+    assert(quase(k.margem(), 0.25));
+    // estoque hoje = 36 tomates + 100 arroz + 40 leite = R$ 2.646,40 a custo;
+    // no inicio = 2.646,40 + 369,60 (vendido) - 3.016,00 (entrou) = 0; media 1.323,20
+    assert(k.estoqueMedio() == Dinheiro::reais(1323.20));
+    assert(quase(k.giro(), 369.60 / 1323.20));
+
+    // so o dia 31/10: a venda de 28/10 fica de fora
+    assert(gerente.consultarIndicadores(periodo(31, 31)).valor.valorVendido()
+           == Dinheiro::reais(470.40));
+    // em 28/10 o lote 1 ainda vale: nada vencido
+    Relogio::fixar(Data(2026, 10, 28));
+    assert(gerente.consultarIndicadores(periodo(26, 28)).valor.quantidadeVencida() == 0);
+    Relogio::fixar(Data(2026, 10, 31));
+
+    // erros
+    assert(gerente.consultarIndicadores(periodo(31, 26)).erro == Erro::PeriodoInvalido);
+    FiltroIndicadores outra = periodo(26, 31);
+    outra.idUnidade = 2;
+    assert(gerente.consultarIndicadores(outra).erro == Erro::AcessoNegado);
+
+    SessaoImpl gestor(UsuarioImpl(10, "Rafael Lima", Perfil::GestorRede, 0));
+    ServicoEstoqueImpl rede(gestor, banco);
+    assert(rede.consultarIndicadores(periodo(26, 31)).erro == Erro::UnidadeNaoInformada);
+    FiltroIndicadores un2 = periodo(26, 31);
+    un2.idUnidade = 2;                                // unidade sem nada: tudo em ruptura
+    assert(rede.consultarIndicadores(un2).valor.produtosEmRuptura() == 4);
+
+    assert(caixa.consultarIndicadores(periodo(26, 31)).erro == Erro::AcessoNegado);
+    SessaoImpl repo(UsuarioImpl(21, "Joana Reis", Perfil::RepositorEstoque, 1));
+    ServicoEstoqueImpl estoque(repo, banco);
+    assert(estoque.consultarIndicadores(periodo(26, 31)).erro == Erro::AcessoNegado);
+    ServicoEstoqueImpl semSessao;
+    assert(semSessao.consultarIndicadores(periodo(26, 31)).erro == Erro::AcessoNegado);
+}
+
+void unit_ServicoEstoqueImpl_podeVerIndicadores(void){
+    BancoImpl banco;
+    SessaoImpl ger(UsuarioImpl(41, "Fernanda Alves", Perfil::GerenteUnidade, 1));
+    SessaoImpl gestor(UsuarioImpl(10, "Rafael Lima", Perfil::GestorRede, 0));
+    SessaoImpl op(UsuarioImpl(31, "Pedro Alves", Perfil::OperadorCaixa, 1));
+    assert(ServicoEstoqueImpl(ger, banco).podeVerIndicadores());
+    assert(ServicoEstoqueImpl(gestor, banco).podeVerIndicadores());
+    assert(!ServicoEstoqueImpl(op, banco).podeVerIndicadores());
+    assert(!ServicoEstoqueImpl().podeVerIndicadores());   // sem sessao
+}
+
 void run_unit_tests_ServicoEstoqueImpl(void){
     unit_ServicoEstoqueImpl_construtor();
     unit_ServicoEstoqueImpl_copyConstrutor();
@@ -212,4 +295,6 @@ void run_unit_tests_ServicoEstoqueImpl(void){
     unit_ServicoEstoqueImpl_registrarEntrada();
     unit_ServicoEstoqueImpl_registrarVenda();
     unit_ServicoEstoqueImpl_consultarEstoque();
+    unit_ServicoEstoqueImpl_consultarIndicadores();
+    unit_ServicoEstoqueImpl_podeVerIndicadores();
 }

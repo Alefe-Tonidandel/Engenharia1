@@ -12,22 +12,27 @@
 /**
  * @brief Corpo do usuario: guarda os dados
  */
-class UsuarioBody : public Body {
+class LOGICA_API UsuarioBody : public Body {
 public:
-    UsuarioBody();
+    UsuarioBody(); ///< usuario vazio
+    /// @copydoc UsuarioImpl::UsuarioImpl(int, const std::string&, Perfil, int)
     UsuarioBody(int id, const std::string& nome, Perfil perfil, int idUnidade);
-    ~UsuarioBody();
+    ~UsuarioBody(); ///< destrutor
 
+    /// @copydoc Usuario::id
     int id() const;
+    /// @copydoc Usuario::nome
     const std::string& nome() const;
+    /// @copydoc Usuario::perfil
     Perfil perfil() const;
+    /// @copydoc Usuario::idUnidade
     int idUnidade() const;
 
 private:
-    int         id_;
-    std::string nome_;
-    Perfil      perfil_;
-    int         idUnidade_;
+    int         id_;        ///< id
+    std::string nome_;      ///< nome
+    Perfil      perfil_;    ///< funcao na rede
+    int         idUnidade_; ///< unidade (0 = sem unidade)
 };
 
 /**
@@ -35,9 +40,9 @@ private:
  * @details Implementa a interface Usuario delegando para o corpo.
  *          Copias compartilham o mesmo corpo.
  */
-class UsuarioImpl : public Usuario, public Handle<UsuarioBody> { 
+class LOGICA_API UsuarioImpl : public Usuario, public Handle<UsuarioBody> { 
     public:
-        UsuarioImpl();
+        UsuarioImpl(); ///< usuario vazio
         /**
          * @brief Cria um usuario
          * 
@@ -47,9 +52,18 @@ class UsuarioImpl : public Usuario, public Handle<UsuarioBody> {
          * @param idUnidade Unidade em que ele trabalha. O gestor não é vinculado a unidade 
          */
         UsuarioImpl(int id, const std::string& nome, Perfil perfil, int idUnidade);
-        UsuarioImpl(const UsuarioImpl& o); ///<Construtor de copia (compartilha o corpo)
-        UsuarioImpl& operator=(const UsuarioImpl& o);///<Operador de atribuicao (compartilha o corpo)
-        ~UsuarioImpl();///<Destrutor
+        /**
+     * @brief Construtor de copia (compartilha o corpo)
+     * @param o usuario copiado
+     */
+        UsuarioImpl(const UsuarioImpl& o);
+        /**
+         * @brief Atribuicao (compartilha o corpo)
+         * @param o usuario atribuido
+         * @return este objeto
+         */
+        UsuarioImpl& operator=(const UsuarioImpl& o);
+        ~UsuarioImpl(); ///< destrutor
 
         int id() const override;
         const std::string& nome() const override;

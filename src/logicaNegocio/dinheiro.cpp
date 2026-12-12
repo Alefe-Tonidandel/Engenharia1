@@ -1,3 +1,7 @@
+/**
+ * @file dinheiro.cpp
+ * @brief Implementacao de DinheiroBody e Dinheiro
+ */
 #include "dinheiro.h"
 #include <cmath>
 #include <cstdlib>
@@ -21,6 +25,7 @@ Dinheiro::~Dinheiro() {}
 Dinheiro Dinheiro::reais(double r) {
     return Dinheiro(static_cast<int64_t>(std::llround(r * 100.0)));
 }
+Dinheiro Dinheiro::centavosExatos(int64_t c) { return Dinheiro(c); }
 int64_t Dinheiro::centavos() const { return pImpl_->centavos(); }
 Dinheiro Dinheiro::operator*(int qtd) const { return Dinheiro(centavos() * qtd); }
 bool Dinheiro::operator<(const Dinheiro& o) const { return centavos() < o.centavos(); }

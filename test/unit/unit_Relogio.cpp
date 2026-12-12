@@ -1,6 +1,6 @@
 #include <cassert>
 #include "unit_Relogio.h"
-#include "../../src/data.h"
+#include "data.h"
 
 void unit_Relogio_hoje(void){
     Relogio::fixar(Data(2026, 10, 26));

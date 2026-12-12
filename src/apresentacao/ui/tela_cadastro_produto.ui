@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TelaCadastroProduto</class>
+ <widget class="QWidget" name="TelaCadastroProduto">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>640</width>
+    <height>420</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Cadastro de produtos</string>
+  </property>
+  <layout class="QVBoxLayout" name="layoutTela">
+   <item>
+    <widget class="QGroupBox" name="grpNovoProduto">
+     <property name="title">
+      <string>Novo produto</string>
+     </property>
+     <layout class="QFormLayout" name="formNovoProduto">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lblCodigo">
+        <property name="text">
+         <string>Código:</string>
+        </property>
+        <property name="buddy">
+         <cstring>edtCodigo</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLineEdit" name="edtCodigo">
+        <property name="placeholderText">
+         <string>ex.: BP-1265</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lblNome">
+        <property name="text">
+         <string>Nome:</string>
+        </property>
+        <property name="buddy">
+         <cstring>edtNome</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="edtNome"/>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lblCategoria">
+        <property name="text">
+         <string>Categoria:</string>
+        </property>
+        <property name="buddy">
+         <cstring>cmbCategoria</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QComboBox" name="cmbCategoria">
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+        <property name="insertPolicy">
+         <enum>QComboBox::NoInsert</enum>
+        </property>
+        <property name="toolTip">
+         <string>Escolha uma categoria ou digite uma nova (subcategoria com /)</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lblCusto">
+        <property name="text">
+         <string>Custo:</string>
+        </property>
+        <property name="buddy">
+         <cstring>spnCusto</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QDoubleSpinBox" name="spnCusto">
+        <property name="prefix">
+         <string>R$ </string>
+        </property>
+        <property name="decimals">
+         <number>2</number>
+        </property>
+        <property name="maximum">
+         <double>1000000.0</double>
+        </property>
+        <property name="singleStep">
+         <double>0.1</double>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lblEstoqueMinimo">
+        <property name="text">
+         <string>Estoque mínimo:</string>
+        </property>
+        <property name="buddy">
+         <cstring>spnEstoqueMinimo</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QSpinBox" name="spnEstoqueMinimo">
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>1000000</number>
+        </property>
+        <property name="value">
+         <number>0</number>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="QPushButton" name="btnCadastrar">
+        <property name="text">
+         <string>Cadastrar produto</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grpPreco">
+     <property name="title">
+      <string>Preço padrão (vale para todas as unidades)</string>
+     </property>
+     <layout class="QFormLayout" name="formPreco">
+      <item row="0" column="0">
+       <widget class="QLabel" name="lblCodigoPreco">
+        <property name="text">
+         <string>Código:</string>
+        </property>
+        <property name="buddy">
+         <cstring>edtCodigoPreco</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLineEdit" name="edtCodigoPreco"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lblPreco">
+        <property name="text">
+         <string>Preço:</string>
+        </property>
+        <property name="buddy">
+         <cstring>spnPreco</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QDoubleSpinBox" name="spnPreco">
+        <property name="prefix">
+         <string>R$ </string>
+        </property>
+        <property name="decimals">
+         <number>2</number>
+        </property>
+        <property name="maximum">
+         <double>1000000.0</double>
+        </property>
+        <property name="singleStep">
+         <double>0.1</double>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QPushButton" name="btnDefinirPreco">
+        <property name="text">
+         <string>Definir preço</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblMensagem">
+     <property name="text">
+      <string/>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <spacer name="espacador">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
